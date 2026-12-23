@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, CalendarClock, ImageDown, List, Pencil, Upload, Wallet } from "lucide-react";
+import { Archive, ArchiveRestore, CalendarClock, ImageDown, List, Pencil, SlidersHorizontal, Upload, Wallet } from "lucide-react";
 import { Link } from "react-router";
 
 import type { CreditCard } from "../../api/cards";
@@ -18,9 +18,10 @@ type Props = {
   onArchiveToggle: () => void;
   onRefreshLogo: () => void;
   onPay: () => void;
+  onAdjust: () => void;
 };
 
-export function CardTile({ card, busy = false, onEdit, onArchiveToggle, onRefreshLogo, onPay }: Props) {
+export function CardTile({ card, busy = false, onEdit, onArchiveToggle, onRefreshLogo, onPay, onAdjust }: Props) {
   const { billing } = card;
   const status = dueStatus(billing.days_until_pay_by);
   const archived = card.is_archived;
@@ -42,7 +43,7 @@ export function CardTile({ card, busy = false, onEdit, onArchiveToggle, onRefres
             {status.pill && <StatusPill status={status.pill} className="mt-1" />}
           </div>
 
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3 text-sm">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t-2 border-line pt-3 text-sm">
             <div>
               <dt className="text-xs text-muted">Outstanding</dt>
               <dd className="font-semibold">
@@ -75,22 +76,25 @@ export function CardTile({ card, busy = false, onEdit, onArchiveToggle, onRefres
             )}
           </dl>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={onPay} icon={<Wallet className="size-3.5" aria-hidden />}>
               Pay bill
             </Button>
             <Link
               to={`/transactions?card_id=${card.id}`}
-              className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-surface-muted px-3 text-xs font-semibold hover:bg-line"
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border-2 border-outline bg-surface shadow-clay-xs press px-3 text-xs font-bold hover:bg-clay-ice"
             >
               <List className="size-3.5" aria-hidden />
               Transactions
             </Link>
+            <Button variant="secondary" size="sm" onClick={onAdjust} icon={<SlidersHorizontal className="size-3.5" aria-hidden />}>
+              Adjust
+            </Button>
             <Link
               to={`/import?card_id=${card.id}`}
               aria-label={`Import statement for ${card.card_name}`}
               title="Import statement"
-              className="inline-flex h-8 items-center rounded-xl bg-surface-muted px-2.5 hover:bg-line"
+              className="inline-flex h-8 items-center rounded-xl border-2 border-outline bg-surface shadow-clay-xs press px-2.5 hover:bg-clay-ice"
             >
               <Upload className="size-3.5" aria-hidden />
             </Link>
@@ -98,7 +102,7 @@ export function CardTile({ card, busy = false, onEdit, onArchiveToggle, onRefres
         </div>
       )}
 
-      <div className="mt-auto flex items-center gap-1 border-t border-line px-1 pt-3">
+      <div className="mt-auto flex items-center gap-1 border-t-2 border-line px-1 pt-3">
         {archived ? (
           <Button variant="secondary" size="sm" loading={busy} onClick={onArchiveToggle} icon={<ArchiveRestore className="size-3.5" aria-hidden />}>
             Unarchive

@@ -2,7 +2,8 @@
 
   shared total  = everything they've been marked as owing (sum of their expense shares)
   settled total = everything they've paid back (sum of their settlement transactions)
-  outstanding   = shared − settled                 ("owes you ₹X" when > 0)
+  adjusted      = Catch-up corrections ("they owe ₹X now"), + more / − less
+  outstanding   = shared − settled + adjusted      ("owes you ₹X" when > 0)
   received      = money they sent that wasn't repayment (income tagged with them)
 
 Settlements are applied to shares oldest-first, so each shared expense can show
@@ -29,10 +30,11 @@ class PersonTotals:
     shared_total: Decimal
     settled_total: Decimal
     received_total: Decimal
+    adjusted_total: Decimal = ZERO
 
     @property
     def outstanding(self) -> Decimal:
-        return self.shared_total - self.settled_total
+        return self.shared_total - self.settled_total + self.adjusted_total
 
 
 @dataclass(frozen=True)

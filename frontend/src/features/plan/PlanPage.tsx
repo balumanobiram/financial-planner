@@ -213,16 +213,16 @@ function Insights({ plan }: { plan: Plan }) {
                   {rule.actual === null ? "—" : `${rule.actual}%`} <span className="text-muted">/ {rule.at_most ? "≤" : "≥"} {rule.target}%</span>
                 </span>
               </div>
-              <div className="relative mt-1.5 h-2 rounded-full bg-surface-muted" aria-hidden>
-                <div className={cn("h-2 rounded-full", rule.ok === false ? "bg-negative" : "bg-primary")} style={{ width: `${width}%` }} />
-                <div className="absolute top-[-3px] h-3.5 w-0.5 bg-ink/50" style={{ left: `${Number(rule.target)}%` }} />
+              <div className="relative mt-1.5 h-3.5 rounded-full border-2 border-outline bg-surface-muted" aria-hidden>
+                <div className={cn("h-full rounded-full", rule.ok === false ? "bg-negative" : "bg-primary")} style={{ width: `${width}%` }} />
+                <div className="absolute -top-1 h-4.5 w-[3px] rounded-full bg-ink" style={{ left: `${Number(rule.target)}%` }} />
               </div>
             </li>
           );
         })}
       </ul>
       {plan.saving_rate !== null && (
-        <p className="mt-4 rounded-xl bg-surface-muted px-3.5 py-2.5 text-sm">
+        <p className="mt-4 rounded-control border-2 border-dashed border-dash bg-clay-ice px-3.5 py-2.5 text-sm">
           You plan to save or invest <span className="font-semibold tabular-nums">{plan.saving_rate}%</span> of your salary.
         </p>
       )}
@@ -249,7 +249,7 @@ function GroupList({ plan, group, onEdit, onDelete }: { plan: Plan; group: ItemV
       {items.length === 0 ? (
         <p className="mt-2 text-sm text-muted">Nothing yet — {info.hint.toLowerCase()}.</p>
       ) : (
-        <ul className="mt-2 divide-y divide-line">
+        <ul className="mt-2 divide-y-2 divide-line">
           {items.map((item) => (
             <li key={item.id} className="flex items-center gap-2 py-2">
               <span className="min-w-0 flex-1 truncate text-sm">{item.name}</span>

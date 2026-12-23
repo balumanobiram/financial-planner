@@ -10,6 +10,7 @@ from app.models.expense_share import ExpenseShare
 from app.models.import_mapping import ImportMapping
 from app.models.monthly_snapshot import MonthlySnapshot
 from app.models.person import Person
+from app.models.person_adjustment import PersonAdjustment
 from app.models.sms_message import MerchantRule, SmsMessage, SmsStatus
 from app.models.transaction import Transaction, TransactionKind
 
@@ -29,6 +30,7 @@ __all__ = [
     "MerchantRule",
     "MonthlySnapshot",
     "Person",
+    "PersonAdjustment",
     "PlanGroup",
     "SmsMessage",
     "SmsStatus",

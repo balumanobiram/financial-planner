@@ -16,7 +16,7 @@ from sqlalchemy import DateTime, Numeric, and_, case, func, literal, not_, selec
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.time import start_of_day_ist
-from app.models import BankAccount, Category, CreditCard, ExpenseShare, Person, Transaction, TransactionKind
+from app.models import BankAccount, Category, CreditCard, ExpenseShare, Person, PersonAdjustment, Transaction, TransactionKind
 from app.schemas.dashboard import (
     CardDue,
     CategorySlice,
@@ -63,7 +63,7 @@ def _stats(session: Session, first_of_month: date) -> Stats:
     def opening(*conditions: Any) -> Any:
         return select(sum_where(BankAccount.opening_balance)).where(BankAccount.is_archived.is_(False), *conditions).scalar_subquery()
 
-    # Owed to me = Σ per active person of max(shared − settled, 0) — same as the People page.
+    # Owed to me = Σ per active person of max(shared − settled + adjusted, 0) — same as the People page.
     shares = (
         select(
             ExpenseShare.person_id.label("pid"),
@@ -81,13 +81,24 @@ def _stats(session: Session, first_of_month: date) -> Stats:
         .subquery()
     )
 
+    adjusted = (
+        select(
+            PersonAdjustment.person_id.label("pid"),
+            sum_where(PersonAdjustment.amount).label("now"),
+            sum_where(PersonAdjustment.amount, PersonAdjustment.occurred_at < cut).label("prev"),
+        )
+        .group_by(PersonAdjustment.person_id)
+        .subquery()
+    )
+
     def owed(col: str) -> Any:
-        balance = func.coalesce(shares.c[col], 0) - func.coalesce(settled.c[col], 0)
+        balance = func.coalesce(shares.c[col], 0) - func.coalesce(settled.c[col], 0) + func.coalesce(adjusted.c[col], 0)
         return (
             select(func.coalesce(func.sum(func.greatest(balance, 0)), 0))
             .select_from(Person)
             .outerjoin(shares, shares.c.pid == Person.id)
             .outerjoin(settled, settled.c.pid == Person.id)
+            .outerjoin(adjusted, adjusted.c.pid == Person.id)
             .where(Person.is_archived.is_(False))
             .scalar_subquery()
         )

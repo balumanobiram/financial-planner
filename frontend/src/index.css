@@ -1,70 +1,162 @@
 @import "tailwindcss";
 
-/* Opt-in dark mode via a `.dark` class on <html> (not wired up yet). */
+/* Dark mode: a `.dark` class on <html>, set by lib/theme.ts (and an inline script in index.html before first paint). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
  * Design tokens — the single source of truth for colours, radii and shadows.
+ *
+ * Look: "clay" — chunky 3px navy outlines, hard offset shadows, 24px corners, pastel blue
+ * colour blocks and buttons that press into their shadow. Blue palette only (no green brand
+ * colours); red = overdue/negative and amber = due soon keep their meaning.
+ *
  * Raw values live on :root so a future `.dark { ... }` block can override them;
- * the @theme block below maps them to Tailwind utilities (bg-page, text-ink, ...).
+ * the @theme block below maps them to Tailwind utilities (bg-page, text-ink, shadow-card, ...).
  */
 :root {
-  /* Surfaces */
-  --page: #eef2f7;
-  --surface: #ffffff;
-  --surface-muted: #f3f6fb;
-  --line: #e3e9f2;
+  color-scheme: light;
 
-  /* Sidebar / navigation */
+  /* Text. In light mode the outline is the same navy, so every edge reads as the same "ink". */
+  --ink: #0c2547;
+  --muted: #4b5f7e;
+  --link: #1f4fd1; /* blue text on surfaces (buttons/fills use --primary) */
+
+  /* Clay outlines + hard shadows (separate from text so dark mode can keep them dark). */
+  --outline: #0c2547;
+  --shadow: #0c2547; /* hard offset shadow colour */
+  --dash: rgb(12 37 71 / 0.35); /* dashed "drop here / note" borders */
+  --clay-inset: rgb(12 37 71 / 0.07); /* faint inner bottom edge on panels */
+
+  /* Surfaces */
+  --page: #eef5ff;
+  --surface: #ffffff;
+  --surface-muted: #e6effd;
+  --line: #cbd9ee; /* thin dividers inside a card; outer edges use --ink */
+
+  /* Navigation (the sidebar is now a white clay panel; these stay for dark chips/tooltips) */
   --sidebar: #0c2547;
-  --sidebar-fg: rgb(255 255 255 / 0.7);
-  --sidebar-hover: rgb(255 255 255 / 0.08);
+  --sidebar-fg: rgb(255 255 255 / 0.75);
+  --sidebar-hover: rgb(255 255 255 / 0.1);
   --sidebar-active: #8fd0ff;
 
   /* Brand */
   --primary: #1f4fd1;
-  --primary-hover: #1a42b0;
+  --primary-hover: #1a44b8;
   --primary-fg: #ffffff;
   --secondary: #3b8cf2;
-  --accent: #bfe2ff;
-  --accent-hover: #a9d7ff;
+  --accent: #bfe2ff; /* pastel sky: secondary buttons, active nav, highlights */
+  --accent-hover: #a7d6ff;
   --accent-fg: #0c2547;
 
-  /* Text */
-  --ink: #111111;
-  --muted: #6b7280;
+  /* Pastel colour blocks (icon tiles, badges, decorative tiles) — all with ink text on top */
+  --clay-sky: #bfe2ff;
+  --clay-periwinkle: #cdd6ff;
+  --clay-aqua: #bdeff5;
+  --clay-ice: #e4ecff;
+  --clay-sun: #ffe39a; /* amber family: "due soon" only */
+  --clay-rose: #ffcdc8; /* red family: "overdue"/danger only */
 
   /* Money */
-  --negative: #d93a35;
-  --positive: #1b8a5a;
+  --negative: #c8302b;
+  --positive: #1a7f55;
 
-  /* Stat icon circles (soft tint + matching icon colour) */
-  --tint-indigo: #e9e8fd;
-  --tint-indigo-fg: #4f46e5;
-  --tint-sky: #e0f2fe;
-  --tint-sky-fg: #0284c7;
-  --tint-blue: #dde8fd;
-  --tint-blue-fg: #1f4fd1;
-  --tint-cyan: #dcf5f9;
-  --tint-cyan-fg: #0e7490;
+  /* Icon tiles (pastel block + matching icon colour) */
+  --tint-indigo: #d6dcff;
+  --tint-indigo-fg: #2c3796;
+  --tint-sky: #cde9ff;
+  --tint-sky-fg: #0b4f7a;
+  --tint-blue: #d3e1ff;
+  --tint-blue-fg: #1a44b8;
+  --tint-cyan: #c4eff4;
+  --tint-cyan-fg: #0b5866;
 
   /* Status pills */
-  --pill-overdue: #fde3e1;
-  --pill-overdue-fg: #c2413b;
+  --pill-overdue: #ffd3ce;
+  --pill-overdue-fg: #8e1b16;
   --pill-paid: #1f4fd1;
   --pill-paid-fg: #ffffff;
-  --pill-partpaid: #dbe8fe;
-  --pill-partpaid-fg: #1e40af;
-  --pill-duesoon: #fdefc8;
-  --pill-duesoon-fg: #9a5a06;
+  --pill-partpaid: #cfe0ff;
+  --pill-partpaid-fg: #1a3a8f;
+  --pill-duesoon: #ffe39a;
+  --pill-duesoon-fg: #6b3d00;
 
   /* Charts — categorical order is fixed: series 1, then 2. Validated for CVD on white. */
   --chart-1: #1f4fd1;
   --chart-2: #0e9fb8;
+  --leftover: #cbd5e1; /* Plan: unplanned share of salary */
+}
+
+/*
+ * Dark mode: near-black navy page, one-step-lighter panels, black clay outlines and a deep-blue
+ * hard shadow (black-on-black shadows disappear). Pastel blocks become mid blues so light text
+ * stays readable (all text pairs ≥ 4.5:1).
+ */
+.dark {
+  color-scheme: dark;
+
+  --ink: #e9f1ff;
+  --muted: #a3b6d6;
+  --link: #8db0ff;
+
+  --outline: #02050b;
+  --shadow: #1f3b8f;
+  --dash: rgb(163 182 214 / 0.4);
+  --clay-inset: rgb(0 0 0 / 0.25);
+
+  --page: #0a1222;
+  --surface: #15223e;
+  --surface-muted: #1b2b4c;
+  --line: #283c63;
+
+  --sidebar: #02050b;
+  --sidebar-fg: rgb(255 255 255 / 0.75);
+  --sidebar-hover: rgb(255 255 255 / 0.1);
+  --sidebar-active: #8fd0ff;
+
+  --primary: #2f58cf;
+  --primary-hover: #3a65dc;
+  --primary-fg: #ffffff;
+  --secondary: #5aa0ff;
+  --accent: #2b62a6;
+  --accent-hover: #3370bb;
+  --accent-fg: #e9f1ff;
+
+  --clay-sky: #245b94;
+  --clay-periwinkle: #3a4a9e;
+  --clay-aqua: #18687a;
+  --clay-ice: #1e325c;
+  --clay-sun: #5f4306;
+  --clay-rose: #6e2521;
+
+  --negative: #ff8a80;
+  --positive: #5ad8a0;
+
+  --tint-indigo: #3a4a9e;
+  --tint-indigo-fg: #c9d1ff;
+  --tint-sky: #245b94;
+  --tint-sky-fg: #cde9ff;
+  --tint-blue: #27508f;
+  --tint-blue-fg: #d6e3ff;
+  --tint-cyan: #18687a;
+  --tint-cyan-fg: #c4eff4;
+
+  --pill-overdue: #6e2521;
+  --pill-overdue-fg: #ffd6d1;
+  --pill-paid: #2f58cf;
+  --pill-paid-fg: #ffffff;
+  --pill-partpaid: #22407c;
+  --pill-partpaid-fg: #d6e3ff;
+  --pill-duesoon: #5f4306;
+  --pill-duesoon-fg: #ffe6a3;
+
+  --chart-1: #6b95ff;
+  --chart-2: #2fc6dd;
+  --leftover: #3a4d72;
 }
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", "Nunito", ui-sans-serif, system-ui, sans-serif;
 
   --color-page: var(--page);
   --color-surface: var(--surface);
@@ -84,8 +176,18 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
 
+  --color-clay-sky: var(--clay-sky);
+  --color-clay-periwinkle: var(--clay-periwinkle);
+  --color-clay-aqua: var(--clay-aqua);
+  --color-clay-ice: var(--clay-ice);
+  --color-clay-sun: var(--clay-sun);
+  --color-clay-rose: var(--clay-rose);
+
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-link: var(--link);
+  --color-outline: var(--outline);
+  --color-dash: var(--dash);
   --color-negative: var(--negative);
   --color-positive: var(--positive);
 
@@ -110,22 +212,94 @@
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
 
-  --radius-card: 18px;
-  --shadow-card: 0 1px 2px rgb(12 37 71 / 0.04), 0 6px 20px rgb(12 37 71 / 0.06);
+  /* Clay geometry: big panels 24px, controls 16px. */
+  --radius-card: 24px;
+  --radius-control: 16px;
+
+  /* Hard offset shadows (no blur) + a faint inner bottom edge that makes panels look "pressed clay". */
+  --shadow-card: 6px 6px 0 var(--shadow), inset 0 -4px 0 var(--clay-inset);
+  --shadow-clay: 4px 4px 0 var(--shadow);
+  --shadow-clay-sm: 3px 3px 0 var(--shadow);
+  --shadow-clay-xs: 2px 2px 0 var(--shadow);
 }
 
 @theme {
-  --animate-sheet-up: sheet-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-pop-in: pop-in 160ms ease-out;
+  --animate-sheet-up: sheet-up 260ms cubic-bezier(0.2, 0.9, 0.3, 1.05);
+  --animate-pop-in: pop-in 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  --animate-spin-in: spin-in 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
 
   @keyframes sheet-up {
     from { transform: translateY(100%); }
     to { transform: translateY(0); }
   }
+  @keyframes spin-in {
+    from { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+    to { opacity: 1; transform: rotate(0) scale(1); }
+  }
   @keyframes pop-in {
-    from { opacity: 0; transform: scale(0.97); }
+    from { opacity: 0; transform: scale(0.94); }
     to { opacity: 1; transform: scale(1); }
   }
+}
+
+/*
+ * Clay building blocks.
+ *  clay        — outlined white panel with the big offset shadow (cards, sheets, nav).
+ *  clay-tile   — small outlined colour block (icon squares, avatars).
+ *  press       — interactive: sinks 2px into its shadow on hover and all the way on press.
+ *                Pair with a shadow-clay* class; the shadow shrinks as the element moves.
+ *  clay-track  — inset groove for segmented controls; the selected segment uses clay-seg-on.
+ */
+@utility clay {
+  background-color: var(--surface);
+  border: 3px solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+@utility clay-tile {
+  border: 2.5px solid var(--outline);
+  border-radius: 14px;
+}
+
+@utility press {
+  transition:
+    transform 150ms ease-out,
+    box-shadow 150ms ease-out,
+    background-color 150ms ease-out;
+  &:hover:not(:disabled, [aria-disabled="true"]) {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--shadow);
+  }
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--shadow);
+  }
+}
+
+/* For whole clickable cards (bigger 6px shadow → settles to 4px, like the reference). */
+@utility press-card {
+  transition:
+    transform 200ms ease-out,
+    box-shadow 200ms ease-out;
+  &:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 4px 4px 0 var(--shadow), inset 0 -4px 0 var(--clay-inset);
+  }
+}
+
+@utility clay-track {
+  background-color: var(--surface-muted);
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-control);
+  padding: 3px;
+}
+
+@utility clay-seg-on {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--outline);
+  box-shadow: var(--shadow-clay-xs);
 }
 
 @layer base {
@@ -135,8 +309,29 @@
   body {
     @apply bg-page text-ink font-sans antialiased;
   }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.005em;
+  }
   /* Stop the page scrolling behind an open modal / bottom sheet. */
   html:has(dialog[open]) {
     overflow: hidden;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--ink);
+  }
+  /* Respect reduced motion: no slides, bounces or press travel. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
   }
 }

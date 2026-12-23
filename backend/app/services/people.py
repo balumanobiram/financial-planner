@@ -11,7 +11,7 @@ from decimal import Decimal
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.models import ExpenseShare, Person, Transaction, TransactionKind
+from app.models import ExpenseShare, Person, PersonAdjustment, Transaction, TransactionKind
 from app.schemas.people import PaymentIn, PersonCreate, PersonUpdate, SharedExpenseIn
 from app.services.errors import ArchivedError, InvalidInputError, NotFoundError
 from app.services.settlement_math import ZERO, PersonTotals, allocate_settlements, check_settlement, check_split
@@ -84,6 +84,14 @@ def totals_for(session: Session, person_ids: Sequence[uuid.UUID]) -> dict[uuid.U
         ).all()
     }
 
+    adjusted = dict(
+        session.execute(
+            select(PersonAdjustment.person_id, func.sum(PersonAdjustment.amount))
+            .where(PersonAdjustment.person_id.in_(person_ids))
+            .group_by(PersonAdjustment.person_id)
+        ).all()
+    )
+
     def money(value: Decimal | None) -> Decimal:
         return (value or ZERO).quantize(CENT)
 
@@ -92,6 +100,7 @@ def totals_for(session: Session, person_ids: Sequence[uuid.UUID]) -> dict[uuid.U
             shared_total=money(shared.get(pid)),
             settled_total=money(by_kind.get((pid, TransactionKind.SETTLEMENT))),
             received_total=money(by_kind.get((pid, TransactionKind.INCOME))),
+            adjusted_total=money(adjusted.get(pid)),
         )
         for pid in person_ids
     }
@@ -162,8 +171,12 @@ def history(session: Session, person: Person) -> list[dict[str, object]]:
         )
     ).all()
 
+    adjustments = session.scalars(select(PersonAdjustment).where(PersonAdjustment.person_id == person.id)).all()
+
     settled_total = sum((p.amount for p in payments if p.kind is TransactionKind.SETTLEMENT), ZERO)
-    allocation = allocate_settlements([(share.id, share.amount) for share, _ in share_rows], settled_total)
+    # A "they owe less" correction pays off the oldest shares, like a settlement would.
+    written_off = -min(sum((a.amount for a in adjustments), ZERO), ZERO)
+    allocation = allocate_settlements([(share.id, share.amount) for share, _ in share_rows], settled_total + written_off)
 
     entries: list[dict[str, object]] = []
     for (share, txn), alloc in zip(share_rows, allocation, strict=True):
@@ -191,6 +204,17 @@ def history(session: Session, person: Person) -> list[dict[str, object]]:
                 "amount": payment.amount,
                 "source": source_ref(payment),
                 "_sort": payment.created_at,
+            }
+        )
+    for adj in adjustments:
+        entries.append(
+            {
+                "type": "adjustment",
+                "adjustment_id": adj.id,
+                "occurred_at": adj.occurred_at,
+                "description": adj.note,
+                "amount": adj.amount,
+                "_sort": adj.created_at,
             }
         )
     entries.sort(key=lambda e: (e["occurred_at"], e["_sort"]), reverse=True)  # type: ignore[arg-type, return-value]

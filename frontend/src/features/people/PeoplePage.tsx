@@ -82,7 +82,7 @@ export function PeoplePage() {
               <StatCard icon={Users} tint="indigo" label="People who owe you" value={`${owingCount} of ${active.length}`} />
             </div>
             <Card flush className="p-2">
-              <ul className="divide-y divide-line">
+              <ul className="divide-y-2 divide-line">
                 {active.map((p) => (
                   <PersonRow key={p.id} person={p} />
                 ))}
@@ -104,7 +104,7 @@ export function PeoplePage() {
             </button>
             {showArchived && (
               <Card flush className="p-2 opacity-75">
-                <ul className="divide-y divide-line">
+                <ul className="divide-y-2 divide-line">
                   {archived.map((p) => (
                     <PersonRow key={p.id} person={p} />
                   ))}
@@ -126,7 +126,7 @@ function PersonRow({ person }: { person: Person }) {
     <li>
       <Link
         to={`/people/${person.id}`}
-        className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+        className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-clay-ice focus-visible:outline-3 focus-visible:outline-primary"
       >
         <BankAvatar name={person.name} />
         <div className="min-w-0 flex-1">

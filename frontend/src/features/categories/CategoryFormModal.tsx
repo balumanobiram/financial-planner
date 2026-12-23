@@ -111,7 +111,7 @@ function CategoryForm({
         />
       </div>
 
-      <div role="radiogroup" aria-label="Used for" className="grid grid-cols-3 gap-1 rounded-xl bg-surface-muted p-1">
+      <div role="radiogroup" aria-label="Used for" className="grid grid-cols-3 gap-1 clay-track">
         {CATEGORY_KINDS.map((k) => (
           <button
             key={k.value}
@@ -119,7 +119,7 @@ function CategoryForm({
             role="radio"
             aria-checked={values.kind === k.value}
             onClick={() => set("kind", k.value)}
-            className={cn("h-9 rounded-lg text-sm font-semibold", values.kind === k.value ? "bg-surface shadow-sm" : "text-muted")}
+            className={cn("h-9 cursor-pointer rounded-xl text-sm font-bold transition-colors", values.kind === k.value ? "clay-seg-on" : "border-2 border-transparent text-muted hover:text-ink")}
           >
             {k.label}
           </button>
@@ -155,8 +155,8 @@ function CategoryForm({
               aria-pressed={values.icon === name}
               onClick={() => set("icon", name)}
               className={cn(
-                "grid aspect-square place-items-center rounded-lg",
-                values.icon === name ? "bg-tint-blue text-primary ring-2 ring-primary" : "text-muted hover:bg-surface-muted hover:text-ink",
+                "grid aspect-square cursor-pointer place-items-center rounded-xl border-2",
+                values.icon === name ? "border-outline bg-accent text-ink shadow-clay-xs" : "border-transparent text-muted hover:bg-clay-ice hover:text-ink",
               )}
             >
               <Icon className="size-5" aria-hidden />

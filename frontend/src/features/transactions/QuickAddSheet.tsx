@@ -214,14 +214,14 @@ function QuickAddFlow({ prefill, saving, serverError, onSubmit }: FlowProps) {
         <button
           type="button"
           onClick={() => setStep("amount")}
-          className="flex w-full items-center gap-3 rounded-2xl bg-surface-muted px-4 py-3 text-left hover:bg-line"
+          className="flex w-full cursor-pointer items-center gap-3 rounded-control border-[2.5px] border-outline bg-clay-ice px-4 py-3 text-left transition-colors hover:bg-accent"
         >
           <ArrowLeft className="size-4 text-muted" aria-hidden />
           <span className="flex-1">
             <span className="block text-xs font-medium text-muted">{values.refund ? "Refund" : TYPE_LABELS[values.type]}</span>
-            <span className="text-2xl font-bold tabular-nums">{amount ? formatINR(amount) : "₹0"}</span>
+            <span className="font-display text-[26px] font-semibold tabular-nums">{amount ? formatINR(amount) : "₹0"}</span>
           </span>
-          <span className="text-xs font-semibold text-primary">Change</span>
+          <span className="text-xs font-extrabold text-link">Change</span>
         </button>
 
         {serverError && <Notice tone="error">{serverError}</Notice>}
@@ -273,7 +273,7 @@ function QuickAddFlow({ prefill, saving, serverError, onSubmit }: FlowProps) {
                   }
                 />
                 {shares.length > 0 && (
-                  <div role="radiogroup" aria-label="How to split" className="mt-2 inline-flex rounded-lg bg-surface-muted p-0.5 text-xs font-semibold">
+                  <div role="radiogroup" aria-label="How to split" className="mt-2 inline-flex clay-track rounded-xl text-xs font-semibold">
                     {(["equal", "all"] as const).map((mode) => (
                       <button
                         key={mode}
@@ -281,7 +281,7 @@ function QuickAddFlow({ prefill, saving, serverError, onSubmit }: FlowProps) {
                         role="radio"
                         aria-checked={values.splitMode === mode}
                         onClick={() => set("splitMode", mode)}
-                        className={cn("h-8 rounded-md px-3", values.splitMode === mode ? "bg-surface shadow-sm" : "text-muted")}
+                        className={cn("h-8 cursor-pointer rounded-lg px-3 font-bold transition-colors", values.splitMode === mode ? "clay-seg-on" : "border-2 border-transparent text-muted hover:text-ink")}
                       >
                         {mode === "equal" ? "Equally with me" : "They pay all"}
                       </button>
@@ -350,7 +350,7 @@ function QuickAddFlow({ prefill, saving, serverError, onSubmit }: FlowProps) {
         </div>
 
         {/* Sticky so Save is always one tap away; -bottom-3/-mb-3 cancel the scroll area's bottom padding. */}
-        <div className="sticky -bottom-3 -mx-5 -mb-3 border-t border-line bg-surface px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">
+        <div className="sticky -bottom-3 -mx-5 -mb-3 border-t-2 border-line bg-surface px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">
           <Button type="submit" size="lg" className="w-full" loading={saving} disabled={noSources}>
             Save {amount ? formatINR(amount) : ""}
           </Button>
@@ -364,7 +364,7 @@ function QuickAddFlow({ prefill, saving, serverError, onSubmit }: FlowProps) {
 
 function TypeSwitch({ value, onChange }: { value: EntryType; onChange: (t: EntryType) => void }) {
   return (
-    <div role="radiogroup" aria-label="Type" className="grid grid-cols-4 gap-1 rounded-xl bg-surface-muted p-1">
+    <div role="radiogroup" aria-label="Type" className="grid grid-cols-4 gap-1 clay-track">
       {ENTRY_TYPES.map((t) => (
         <button
           key={t}
@@ -372,7 +372,7 @@ function TypeSwitch({ value, onChange }: { value: EntryType; onChange: (t: Entry
           role="radio"
           aria-checked={value === t}
           onClick={() => onChange(t)}
-          className={cn("h-9 rounded-lg text-xs font-semibold sm:text-sm", value === t ? "bg-surface text-ink shadow-sm" : "text-muted")}
+          className={cn("h-9 cursor-pointer rounded-xl text-xs font-bold transition-colors sm:text-sm", value === t ? "clay-seg-on" : "border-2 border-transparent text-muted hover:text-ink")}
         >
           {TYPE_LABELS[t]}
         </button>
@@ -394,7 +394,7 @@ function Keypad({ onPress }: { onPress: (key: KeypadKey) => void }) {
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => onPress(key)}
           aria-label={key === "back" ? "Delete last digit" : key === "." ? "Decimal point" : key}
-          className="grid h-14 place-items-center rounded-2xl bg-surface-muted text-2xl font-semibold tabular-nums transition-colors select-none hover:bg-line active:scale-[0.97] active:bg-line"
+          className="press grid h-14 cursor-pointer place-items-center rounded-control border-[2.5px] border-outline bg-surface font-display text-2xl font-semibold tabular-nums shadow-clay-sm select-none hover:bg-clay-ice"
         >
           {key === "back" ? <Delete className="size-6" aria-hidden /> : key}
         </button>
@@ -423,8 +423,8 @@ function DatePicker({ value, onChange, error }: { value: string; onChange: (d: s
             value={value}
             onChange={(e) => onChange(e.target.value)}
             className={cn(
-              "h-10 rounded-xl border bg-surface px-3 text-sm font-medium",
-              value !== today && value !== yesterday ? "border-primary text-primary" : "border-line text-muted",
+              "h-10 cursor-pointer rounded-xl border-2 px-3 text-sm font-bold",
+              value !== today && value !== yesterday ? "border-outline bg-accent text-ink shadow-clay-xs" : "border-line bg-surface text-muted hover:border-outline",
             )}
           />
         </label>

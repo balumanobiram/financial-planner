@@ -23,8 +23,9 @@ export function WeekBarChart({ data, height = 200 }: { data: WeekBar[]; height?:
             {shown.map((d) => (
               <Cell
                 key={d.day}
-                fill={d.isToday ? "var(--primary)" : d.isFuture ? "transparent" : "var(--line)"}
-                stroke={d.isFuture ? "var(--line)" : undefined}
+                fill={d.isToday ? "var(--primary)" : d.isFuture ? "transparent" : "var(--clay-sky)"}
+                stroke={d.isFuture ? "var(--line)" : "var(--outline)"}
+                strokeWidth={d.isFuture ? 1.5 : 2}
                 strokeDasharray={d.isFuture ? "4 3" : undefined}
               />
             ))}
@@ -45,8 +46,8 @@ function TodayBadge({ x, y, width, index, bars }: LabelProps & { bars: WeekBar[]
   const top = Number(y) - 30;
   return (
     <g aria-hidden>
-      <rect x={cx - w / 2} y={top} width={w} height={22} rx={7} fill="var(--sidebar)" />
-      <text x={cx} y={top + 15} textAnchor="middle" fill="#fff" fontSize={11} fontWeight={700}>
+      <rect x={cx - w / 2} y={top} width={w} height={22} rx={8} fill="var(--ink)" />
+      <text x={cx} y={top + 15} textAnchor="middle" fill="var(--page)" fontSize={11} fontWeight={700}>
         {text}
       </text>
     </g>
@@ -57,8 +58,8 @@ function WeekTooltip({ active, payload }: TooltipContentProps) {
   const bar = payload?.[0]?.payload as WeekBar | undefined;
   if (!active || !bar || bar.isFuture) return null;
   return (
-    <div className="rounded-full bg-sidebar px-3 py-1.5 text-xs whitespace-nowrap text-white shadow-lg">
-      <span className="font-semibold">{bar.label}</span> <span className="tabular-nums">{formatINR(bar.amount, { showDecimals: false })}</span>
+    <div className="rounded-xl border-2 border-outline bg-surface px-3 py-1.5 text-xs whitespace-nowrap text-ink shadow-clay-xs">
+      <span className="font-extrabold">{bar.label}</span> <span className="tabular-nums">{formatINR(bar.amount, { showDecimals: false })}</span>
     </div>
   );
 }

@@ -33,7 +33,7 @@ export function CreditCardVisual({ card, className }: { card: CardVisualData; cl
     <div
       role="img"
       aria-label={`${card.bank_name} ${card.card_name}${card.last4 ? ` ending ${card.last4}` : ""}`}
-      className={cn("relative isolate aspect-[1.586] w-full overflow-hidden rounded-2xl p-4 shadow-lg shadow-ink/15 select-none sm:p-5", className)}
+      className={cn("relative isolate aspect-[1.586] w-full overflow-hidden rounded-[22px] border-[3px] border-outline p-4 shadow-card select-none sm:p-5", className)}
       style={style}
     >
       {/* subtle decorative arcs */}

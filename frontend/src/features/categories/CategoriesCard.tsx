@@ -44,7 +44,7 @@ export function CategoriesCard() {
       {categories.isPending ? (
         <ListSkeleton rows={4} />
       ) : (
-        <ul className="mt-3 divide-y divide-line">
+        <ul className="mt-3 divide-y-2 divide-line">
           {sorted.map((c) => (
             <CategoryRow
               key={c.id}

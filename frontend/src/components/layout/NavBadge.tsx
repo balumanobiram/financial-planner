@@ -14,7 +14,7 @@ function InboxCount({ className }: { className?: string }) {
   return (
     <span
       aria-label={`${count} to review`}
-      className={cn("grid h-5 min-w-5 place-items-center rounded-full bg-negative px-1.5 text-[11px] leading-none font-bold text-white tabular-nums", className)}
+      className={cn("grid h-5 min-w-5 place-items-center rounded-full border-[1.5px] border-outline bg-negative px-1.5 text-[11px] leading-none font-extrabold text-page tabular-nums", className)}
     >
       {count > 99 ? "99+" : count}
     </span>

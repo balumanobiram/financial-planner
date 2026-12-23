@@ -45,7 +45,7 @@ export function DataTable<T>({ columns, rows, rowKey, caption }: DataTableProps<
                   key={c.key}
                   scope="col"
                   className={cn(
-                    "pb-3 text-[11px] font-semibold tracking-wide whitespace-nowrap text-muted uppercase",
+                    "pr-3 pb-3 text-xs font-extrabold whitespace-nowrap text-muted first:pl-2 last:pr-2",
                     c.align === "right" ? "text-right" : "text-left",
                   )}
                 >
@@ -56,12 +56,12 @@ export function DataTable<T>({ columns, rows, rowKey, caption }: DataTableProps<
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="border-t border-line">
+              <tr key={rowKey(row)} className="border-t-2 border-line transition-colors hover:bg-clay-ice/60">
                 {tableColumns.map((c) => (
                   <td
                     key={c.key}
                     className={cn(
-                      "py-3.5 pr-3 whitespace-nowrap last:pr-0",
+                      "py-3.5 pr-3 whitespace-nowrap first:pl-2 last:pr-2",
                       c.align === "right" && "text-right tabular-nums",
                     )}
                   >
@@ -75,12 +75,12 @@ export function DataTable<T>({ columns, rows, rowKey, caption }: DataTableProps<
       </div>
 
       {/* < md: stacked list items */}
-      <ul className="divide-y divide-line md:hidden" aria-label={caption}>
+      <ul className="divide-y-2 divide-line md:hidden" aria-label={caption}>
         {rows.map((row) => (
           <li key={rowKey(row)} className="flex items-start justify-between gap-3 py-3">
             <div className="min-w-0">
               {slot("title").map((c) => (
-                <p key={c.key} className="truncate font-semibold">
+                <p key={c.key} className="truncate font-bold">
                   {c.cell(row)}
                 </p>
               ))}
@@ -92,7 +92,7 @@ export function DataTable<T>({ columns, rows, rowKey, caption }: DataTableProps<
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               {slot("trailing").map((c) => (
-                <span key={c.key} className="font-semibold tabular-nums">
+                <span key={c.key} className="font-extrabold tabular-nums">
                   {c.cell(row)}
                 </span>
               ))}

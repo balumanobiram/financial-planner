@@ -103,7 +103,7 @@ export function MappingStep({ preview, mapping: initial, from, sourceName, reloa
           </div>
         </div>
 
-        <div className="mt-4 overflow-x-auto border-t border-line">
+        <div className="mt-4 overflow-x-auto border-t-2 border-line">
           <table className="w-full min-w-max text-left text-sm">
             <thead>
               <tr className="bg-surface-muted">
@@ -115,7 +115,7 @@ export function MappingStep({ preview, mapping: initial, from, sourceName, reloa
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y-2 divide-line">
               {preview.sample_rows.slice(0, 8).map((row, i) => (
                 <tr key={i}>
                   {preview.columns.map((c, j) => (
@@ -165,7 +165,7 @@ export function MappingStep({ preview, mapping: initial, from, sourceName, reloa
           {errors.description_columns && <p className="mt-1.5 text-xs font-medium text-negative">{errors.description_columns}</p>}
         </div>
 
-        <div role="radiogroup" aria-label="How amounts are shown" className="grid gap-1 rounded-xl bg-surface-muted p-1 sm:grid-cols-2">
+        <div role="radiogroup" aria-label="How amounts are shown" className="clay-track grid gap-1 sm:grid-cols-2">
           {(
             [
               ["split", "Separate money out / in columns"],
@@ -178,7 +178,7 @@ export function MappingStep({ preview, mapping: initial, from, sourceName, reloa
               role="radio"
               aria-checked={m.amount_mode === mode}
               onClick={() => set("amount_mode", mode)}
-              className={cn("h-10 rounded-lg px-3 text-sm font-semibold", m.amount_mode === mode ? "bg-surface shadow-sm" : "text-muted")}
+              className={cn("h-10 cursor-pointer rounded-xl px-3 text-sm font-bold transition-colors", m.amount_mode === mode ? "clay-seg-on" : "border-2 border-transparent text-muted hover:text-ink")}
             >
               {label}
             </button>

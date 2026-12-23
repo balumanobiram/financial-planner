@@ -114,7 +114,7 @@ function ApproveForm({
 
   return (
     <form id={formId} onSubmit={handleSubmit} noValidate className="space-y-5 pb-2">
-      <p className="rounded-xl bg-surface-muted px-3.5 py-3 font-mono text-xs leading-relaxed break-words text-muted">{sms.text}</p>
+      <p className="rounded-control border-2 border-dashed border-dash bg-clay-ice px-3.5 py-3 font-mono text-xs leading-relaxed break-words text-muted">{sms.text}</p>
       {sms.note && <Notice tone="error">{sms.note}</Notice>}
       {serverError && <Notice tone="error">{serverError}</Notice>}
 

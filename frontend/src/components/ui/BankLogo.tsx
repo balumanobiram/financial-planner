@@ -17,7 +17,7 @@ export function BankLogo({ name, logo, size = "size-11", className }: BankLogoPr
   const [broken, setBroken] = useState(false);
   if (!logo || broken) return <BankAvatar name={name || "?"} className={cn(size, className)} />;
   return (
-    <span className={cn("grid shrink-0 place-items-center rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-ink/5", size, className)}>
+    <span className={cn("grid shrink-0 place-items-center rounded-[14px] border-2 border-outline bg-white p-1.5", size, className)}>
       <img src={logo} alt="" className="size-full object-contain" onError={() => setBroken(true)} />
     </span>
   );

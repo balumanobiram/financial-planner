@@ -88,8 +88,8 @@ export function InboxPage() {
               aria-selected={status === t.status}
               onClick={() => setParams(t.status === "pending" ? {} : { status: t.status }, { replace: true })}
               className={cn(
-                "h-9 shrink-0 rounded-lg px-3 text-sm font-medium",
-                status === t.status ? "bg-tint-blue text-primary" : "text-muted hover:bg-surface-muted",
+                "h-9 shrink-0 cursor-pointer rounded-xl border-2 px-3 text-sm font-bold transition-colors",
+                status === t.status ? "border-outline bg-accent text-ink shadow-clay-xs" : "border-transparent text-muted hover:bg-clay-ice",
               )}
             >
               {t.label}
@@ -149,7 +149,7 @@ function SmsCard({ sms, busy, onApprove, onIgnore, onRestore }: { sms: SmsItem; 
     <Card flush className="space-y-3 p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={cn("text-lg font-bold tabular-nums", sms.direction === "credit" ? "text-positive" : "text-ink")}>
+          <p className={cn("font-display text-xl font-semibold tabular-nums", sms.direction === "credit" ? "text-positive" : "text-ink")}>
             {sms.amount ? `${sms.direction === "credit" ? "+" : sms.direction === "debit" ? "−" : ""}${formatINR(sms.amount)}` : "Amount?"}
           </p>
           <p className="truncate text-sm text-muted">
@@ -159,14 +159,14 @@ function SmsCard({ sms, busy, onApprove, onIgnore, onRestore }: { sms: SmsItem; 
         <div className="flex shrink-0 flex-col items-end gap-1">
           <span className="text-xs text-muted">{formatDateTime(sms.occurred_at ?? sms.received_at)}</span>
           {flags.map((f) => (
-            <span key={f} className="rounded-md bg-pill-duesoon px-1.5 py-0.5 text-[11px] font-semibold text-pill-duesoon-fg">
+            <span key={f} className="rounded-full border-2 border-outline bg-pill-duesoon px-2 py-px text-[11px] font-extrabold text-pill-duesoon-fg">
               {f}
             </span>
           ))}
         </div>
       </div>
 
-      <p className="rounded-xl bg-surface-muted px-3 py-2 font-mono text-xs leading-relaxed break-words text-muted">{sms.text}</p>
+      <p className="rounded-control border-2 border-dashed border-dash bg-clay-ice px-3 py-2 font-mono text-xs leading-relaxed break-words text-muted">{sms.text}</p>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
         {sms.category && <span>Suggested: <span className="font-medium text-ink">{sms.category.name}</span></span>}
@@ -175,7 +175,7 @@ function SmsCard({ sms, busy, onApprove, onIgnore, onRestore }: { sms: SmsItem; 
         {sms.note && <span className="text-pill-duesoon-fg">{sms.note}</span>}
       </div>
 
-      <div className="flex flex-wrap gap-2 border-t border-line pt-3">
+      <div className="flex flex-wrap gap-2 border-t-2 border-line pt-3">
         {sms.status === "pending" ? (
           <>
             <Button size="sm" onClick={onApprove}>

@@ -8,12 +8,14 @@ import {
   HandCoins,
   Pencil,
   Receipt,
+  SlidersHorizontal,
   Trash2,
   Wallet,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 
+import { useDeletePersonAdjustment } from "../../api/catchUp";
 import { usePerson, useSetPersonArchived, type HistoryEntry } from "../../api/people";
 import { useDeleteTransaction } from "../../api/transactions";
 import { Page } from "../../components/layout/Page";
@@ -28,7 +30,9 @@ import { StatCard } from "../../components/ui/StatCard";
 import { StatusPill } from "../../components/ui/StatusPill";
 import { cn } from "../../lib/cn";
 import { formatTimestampDate } from "../../lib/dates";
-import { formatINR } from "../../lib/money";
+import { formatINR, formatINRSigned } from "../../lib/money";
+import { AdjustModal } from "../catchUp/AdjustModal";
+import { personAdjustable } from "../catchUp/catchUp";
 import { BalanceChip } from "./BalanceChip";
 import { PersonFormModal, type PersonFormTarget } from "./PersonFormModal";
 import { RecordPaymentModal } from "./RecordPaymentModal";
@@ -37,9 +41,10 @@ import { SplitBillModal } from "./SplitBillModal";
 type PageNotice = { tone: "success" | "error"; text: string } | null;
 
 const TYPE_META = {
-  shared_expense: { label: "Shared expense", icon: Receipt, tint: "bg-tint-indigo text-tint-indigo-fg" },
-  settlement: { label: "Paid back", icon: ArrowDownLeft, tint: "bg-tint-blue text-tint-blue-fg" },
-  income: { label: "Gift / income", icon: Gift, tint: "bg-tint-cyan text-tint-cyan-fg" },
+  shared_expense: { label: "Shared expense", icon: Receipt, tint: "bg-clay-periwinkle" },
+  settlement: { label: "Paid back", icon: ArrowDownLeft, tint: "bg-clay-sky" },
+  income: { label: "Gift / income", icon: Gift, tint: "bg-clay-aqua" },
+  adjustment: { label: "Balance set", icon: SlidersHorizontal, tint: "bg-clay-ice" },
 } as const;
 
 export function PersonDetailPage() {
@@ -47,6 +52,8 @@ export function PersonDetailPage() {
   const person = usePerson(personId);
   const setArchived = useSetPersonArchived();
   const deleteTxn = useDeleteTransaction();
+  const deleteAdjustment = useDeletePersonAdjustment();
+  const [adjusting, setAdjusting] = useState(false);
   const [paying, setPaying] = useState(false);
   const [splitting, setSplitting] = useState(false);
   const [editTarget, setEditTarget] = useState<PersonFormTarget>(null);
@@ -141,7 +148,14 @@ export function PersonDetailPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {back}
-          <BalanceChip outstanding={totals.outstanding} className="text-sm" />
+          <div className="flex items-center gap-2">
+            <BalanceChip outstanding={totals.outstanding} className="text-sm" />
+            {!archived && (
+              <Button variant="secondary" size="sm" onClick={() => setAdjusting(true)} icon={<SlidersHorizontal className="size-3.5" aria-hidden />}>
+                Set balance
+              </Button>
+            )}
+          </div>
         </div>
 
         {notice && (
@@ -167,15 +181,20 @@ export function PersonDetailPage() {
               action={!archived && <Button onClick={() => setSplitting(true)}>Split a bill</Button>}
             />
           ) : (
-            <ul className="divide-y divide-line">
+            <ul className="divide-y-2 divide-line">
               {p.history.map((entry) => (
-                <HistoryRow key={`${entry.type}-${entry.transaction_id}`} entry={entry} onDelete={() => setDeleting(entry)} />
+                <HistoryRow key={`${entry.type}-${entry.transaction_id ?? entry.adjustment_id}`} entry={entry} onDelete={() => setDeleting(entry)} />
               ))}
             </ul>
           )}
         </Card>
       </div>
 
+      <AdjustModal
+        item={adjusting ? personAdjustable(p) : null}
+        onClose={() => setAdjusting(false)}
+        onDone={(text) => setNotice({ tone: "success", text })}
+      />
       <RecordPaymentModal person={paying ? p : null} onClose={() => setPaying(false)} onDone={(text) => setNotice({ tone: "success", text })} />
       <SplitBillModal open={splitting} personId={p.id} onClose={() => setSplitting(false)} onDone={(text) => setNotice({ tone: "success", text })} />
       <PersonFormModal target={editTarget} onClose={() => setEditTarget(null)} onSaved={(saved) => setNotice({ tone: "success", text: `${saved.name} updated.` })} />
@@ -184,27 +203,30 @@ export function PersonDetailPage() {
         title="Delete this entry?"
         confirmLabel="Delete"
         danger
-        busy={deleteTxn.isPending}
-        error={deleteTxn.isError ? deleteTxn.error.message : undefined}
+        busy={deleteTxn.isPending || deleteAdjustment.isPending}
+        error={(deleteTxn.error ?? deleteAdjustment.error)?.message}
         onClose={() => {
           deleteTxn.reset();
+          deleteAdjustment.reset();
           setDeleting(null);
         }}
-        onConfirm={() =>
-          deleting &&
-          deleteTxn.mutate(deleting.transaction_id, {
-            onSuccess: () => {
-              setNotice({ tone: "success", text: "Entry deleted. Totals and balances have been updated." });
-              setDeleting(null);
-            },
-          })
-        }
+        onConfirm={() => {
+          if (!deleting) return;
+          const onSuccess = () => {
+            setNotice({ tone: "success", text: "Entry deleted. Totals and balances have been updated." });
+            setDeleting(null);
+          };
+          if (deleting.type === "adjustment" && deleting.adjustment_id) deleteAdjustment.mutate(deleting.adjustment_id, { onSuccess });
+          else if (deleting.transaction_id) deleteTxn.mutate(deleting.transaction_id, { onSuccess });
+        }}
       >
         {deleting && (
           <p>
             {deleting.type === "shared_expense"
               ? `This removes the whole ${formatINR(deleting.total_spent ?? deleting.amount)} expense — including anyone else's share of it.`
-              : `This removes the ${formatINR(deleting.amount)} payment and takes it back out of ${deleting.source.name}.`}{" "}
+              : deleting.type === "adjustment"
+                ? `This removes the ${formatINRSigned(deleting.amount)} correction, so what ${p.name} owes goes back to before it.`
+                : `This removes the ${formatINR(deleting.amount)} payment and takes it back out of ${deleting.source?.name ?? "its account"}.`}{" "}
             This can't be undone.
           </p>
         )}
@@ -217,22 +239,28 @@ function HistoryRow({ entry, onDelete }: { entry: HistoryEntry; onDelete: () => 
   const meta = TYPE_META[entry.type];
   const Icon = meta.icon;
   const isShare = entry.type === "shared_expense";
+  const isAdjustment = entry.type === "adjustment";
 
   return (
     <li className="flex items-start gap-3 px-3 py-3.5">
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", meta.tint)}>
+      <span className={cn("grid size-10 shrink-0 place-items-center rounded-[13px] border-2 border-outline text-ink", meta.tint)}>
         <Icon className="size-4.5" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-3">
           <p className="min-w-0 truncate font-semibold">{entry.description || meta.label}</p>
-          <span className={cn("shrink-0 font-semibold tabular-nums", !isShare && "text-positive")}>
-            {!isShare && "+"}
-            <Money value={entry.amount} />
-          </span>
+          {isAdjustment ? (
+            <span className="shrink-0 font-semibold tabular-nums">{formatINRSigned(entry.amount)}</span>
+          ) : (
+            <span className={cn("shrink-0 font-semibold tabular-nums", !isShare && "text-positive")}>
+              {!isShare && "+"}
+              <Money value={entry.amount} />
+            </span>
+          )}
         </div>
         <p className="mt-0.5 text-xs text-muted">
-          {meta.label} · {formatTimestampDate(entry.occurred_at)} · {entry.source.name}
+          {meta.label} · {formatTimestampDate(entry.occurred_at)}
+          {entry.source && <> · {entry.source.name}</>}
           {isShare && entry.total_spent && <> · of {formatINR(entry.total_spent)}</>}
         </p>
         {isShare && entry.status && (

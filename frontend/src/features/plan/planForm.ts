@@ -10,7 +10,8 @@ export const GROUPS: Array<{ value: PlanGroup; label: string; hint: string; colo
   { value: "savings", label: "Savings", hint: "Emergency fund, goals", color: "#0e9fb8" },
   { value: "investments", label: "Investments", hint: "SIPs, stocks, PPF", color: "#7c3aed" },
 ];
-export const LEFT_OVER_COLOR = "#cbd5e1";
+/** Neutral "not planned yet" slice; a CSS token so it dims in dark mode. */
+export const LEFT_OVER_COLOR = "var(--leftover)";
 export const groupInfo = (g: PlanGroup) => GROUPS.find((x) => x.value === g)!;
 
 export type ItemValues = { name: string; amount: string; group: PlanGroup };

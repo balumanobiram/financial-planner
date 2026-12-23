@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, ImageDown, List, Pencil, RefreshCcw, Upload } from "lucide-react";
+import { Archive, ArchiveRestore, ImageDown, List, Pencil, SlidersHorizontal, Upload } from "lucide-react";
 import { Link } from "react-router";
 
 import { accountTypeLabel, type BankAccount } from "../../api/accounts";
@@ -31,7 +31,7 @@ export function AccountCard({ account, busy = false, onReconcile, onEdit, onArch
             {account.last4 && <span className="tabular-nums"> · •••• {account.last4}</span>}
           </p>
         </div>
-        <span className="shrink-0 rounded-md bg-surface-muted px-2 py-0.5 text-[11px] font-semibold text-muted">
+        <span className="shrink-0 rounded-full border-2 border-line bg-surface px-2 py-px text-[11px] font-bold text-muted">
           {archived ? "Archived" : accountTypeLabel(account.account_type)}
         </span>
       </div>
@@ -43,7 +43,7 @@ export function AccountCard({ account, busy = false, onReconcile, onEdit, onArch
         </p>
       </div>
 
-      <div className="mt-auto flex items-center gap-1 border-t border-line pt-3">
+      <div className="mt-auto flex items-center gap-1 border-t-2 border-line pt-3">
         {archived ? (
           <Button
             variant="secondary"
@@ -56,15 +56,15 @@ export function AccountCard({ account, busy = false, onReconcile, onEdit, onArch
           </Button>
         ) : (
           <>
-            <Button variant="secondary" size="sm" onClick={onReconcile} icon={<RefreshCcw className="size-3.5" aria-hidden />}>
-              Reconcile
+            <Button variant="secondary" size="sm" onClick={onReconcile} icon={<SlidersHorizontal className="size-3.5" aria-hidden />}>
+              Adjust
             </Button>
             <div className="ml-auto flex">
               <Link
                 to={`/transactions?account_id=${account.id}`}
                 aria-label={`${account.nickname} transactions`}
                 title="Transactions"
-                className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-muted hover:text-ink"
+                className="grid size-9 place-items-center rounded-lg text-muted hover:bg-clay-ice hover:text-ink"
               >
                 <List className="size-4" aria-hidden />
               </Link>
@@ -72,7 +72,7 @@ export function AccountCard({ account, busy = false, onReconcile, onEdit, onArch
                 to={`/import?account_id=${account.id}`}
                 aria-label={`Import statement for ${account.nickname}`}
                 title="Import statement"
-                className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-muted hover:text-ink"
+                className="grid size-9 place-items-center rounded-lg text-muted hover:bg-clay-ice hover:text-ink"
               >
                 <Upload className="size-4" aria-hidden />
               </Link>

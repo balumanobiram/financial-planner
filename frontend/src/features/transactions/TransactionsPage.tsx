@@ -59,7 +59,7 @@ export function TransactionsPage() {
       actions={
         <Link
           to={`/import${filters.source ? `?${filters.source.replace(":", "_id=")}` : ""}`}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-surface-muted px-3 text-sm font-semibold hover:bg-line sm:px-4"
+          className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-outline bg-surface shadow-clay-xs press px-3 text-sm font-bold hover:bg-clay-ice sm:px-4"
         >
           <Upload className="size-4" aria-hidden />
           Import
@@ -188,7 +188,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (q: string) =
         maxLength={100}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="h-10 w-full rounded-xl border border-line bg-surface pr-9 pl-9 text-base placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none sm:h-9 sm:text-sm"
+        className="h-11 w-full rounded-control border-[2.5px] border-outline bg-surface pr-9 pl-9 text-base font-semibold placeholder:font-medium placeholder:text-muted/70 transition-shadow focus:shadow-[3px_3px_0_var(--primary)] focus:outline-none sm:h-10 sm:text-sm"
       />
       {text && (
         <button type="button" aria-label="Clear search" onClick={() => setText("")} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-md text-muted hover:text-ink">
@@ -270,22 +270,22 @@ function FilterPanel({ filters, onChange }: { filters: ListFilters; onChange: (p
 function SummaryStrip({ count, moneyIn, moneyOut }: { count: number; moneyIn: string; moneyOut: string }) {
   return (
     <div className="grid grid-cols-2 gap-3">
-      <div className="flex items-center gap-3 rounded-card bg-surface p-3.5 shadow-card">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full max-sm:hidden bg-tint-cyan text-tint-cyan-fg">
+      <div className="clay flex items-center gap-3 p-3.5">
+        <span className="grid size-9 shrink-0 place-items-center clay-tile max-sm:hidden bg-clay-aqua text-ink">
           <ArrowDownLeft className="size-4" aria-hidden />
         </span>
         <div className="min-w-0">
-          <p className="text-xs text-muted">Money in</p>
-          <p className="truncate font-bold tabular-nums">{formatINR(moneyIn)}</p>
+          <p className="text-xs font-bold text-muted">Money in</p>
+          <p className="truncate font-display text-lg font-semibold tabular-nums">{formatINR(moneyIn)}</p>
         </div>
       </div>
-      <div className="flex items-center gap-3 rounded-card bg-surface p-3.5 shadow-card">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full max-sm:hidden bg-tint-indigo text-tint-indigo-fg">
+      <div className="clay flex items-center gap-3 p-3.5">
+        <span className="grid size-9 shrink-0 place-items-center clay-tile max-sm:hidden bg-clay-periwinkle text-ink">
           <ArrowUpRight className="size-4" aria-hidden />
         </span>
         <div className="min-w-0">
-          <p className="text-xs text-muted">Money out</p>
-          <p className="truncate font-bold tabular-nums">{formatINR(moneyOut)}</p>
+          <p className="text-xs font-bold text-muted">Money out</p>
+          <p className="truncate font-display text-lg font-semibold tabular-nums">{formatINR(moneyOut)}</p>
         </div>
       </div>
       <p className="col-span-2 -mt-1 text-xs text-muted">

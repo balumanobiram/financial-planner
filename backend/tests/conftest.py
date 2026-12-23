@@ -58,6 +58,7 @@ from app.models import (  # noqa: E402
     MerchantRule,
     MonthlySnapshot,
     Person,
+    PersonAdjustment,
     SmsMessage,
     Transaction,
 )
@@ -97,7 +98,7 @@ def db_session() -> Iterator[Session]:
     with engine.connect() as connection:
         outer = connection.begin()
         session = Session(bind=connection, join_transaction_mode="create_savepoint", expire_on_commit=False)
-        for model in (BudgetPlan, ExpenseShare, Transaction, SmsMessage, MerchantRule, ImportMapping, MonthlySnapshot, BankAccount, CreditCard, BankLogo, Person):
+        for model in (BudgetPlan, PersonAdjustment, ExpenseShare, Transaction, SmsMessage, MerchantRule, ImportMapping, MonthlySnapshot, BankAccount, CreditCard, BankLogo, Person):
             session.execute(delete(model))
         try:
             yield session

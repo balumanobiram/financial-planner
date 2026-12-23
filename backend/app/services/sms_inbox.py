@@ -2,7 +2,8 @@
 
 /ingest must answer quickly (Render free tier, a phone waiting), so the request only does the
 cheap things: drop OTPs, mask card numbers, skip exact repeats, insert. Everything else runs
-after the response. Nothing here writes transactions — approving does (see the inbox service).
+after the response. Nothing here writes transactions — approving does (see the inbox service) — except a valid
+manual entry ("PLN 120 via 4356 …", see manual_entry.py), which is booked straight away.
 SMS text is never logged.
 """
 
@@ -18,8 +19,10 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.core.time import IST, start_of_day_ist, today_ist
-from app.models import BankAccount, CreditCard, MerchantRule, SmsMessage, SmsStatus, Transaction, TransactionKind
+from app.models import BankAccount, Category, CreditCard, MerchantRule, Person, SmsMessage, SmsStatus, Transaction, TransactionKind
 from app.services import sms_parser
+from app.services.errors import DomainError
+from app.services.manual_entry import ManualEntry, ManualEntryError, is_manual, parse_manual, resolve_date, share_amounts
 from app.services.sms_parser import Direction, ParsedSms
 
 log = logging.getLogger(__name__)
@@ -87,6 +90,9 @@ def process(session: Session, sms_id: uuid.UUID) -> None:
         select(SmsMessage).where(SmsMessage.id == sms_id, SmsMessage.parsed_at.is_(None)).with_for_update(skip_locked=True)
     )
     if sms is None:
+        return
+    if is_manual(sms.text):
+        process_manual(session, sms)
         return
     parsed = sms_parser.parse(sms.text, sms.sender)
     sms.parsed_at = datetime.now(UTC)
@@ -197,3 +203,114 @@ def _flag_possible_duplicate(session: Session, sms: SmsMessage) -> list[str]:
             sms.duplicate_of_transaction_id = txn
             reasons.append("Possible duplicate of a transaction you already have")
     return reasons
+
+
+# ---- Manual entries ("PLN 120 via 4356 at Chai Point") ------------------------------------
+
+
+def process_manual(session: Session, sms: SmsMessage) -> None:
+    """Book a manual entry straight away. Anything unclear (unknown card, person, category, a split
+    that doesn't add up, a possible duplicate) leaves it in the inbox with a note saying why."""
+    from app.schemas.inbox import ApproveSimple  # here, not at the top: sms_review imports this module
+    from app.services import sms_review
+
+    now = datetime.now(UTC)
+    sms.parsed_at = now
+    sms.suggested_kind = None
+    try:
+        entry = parse_manual(sms.text)
+        sms.amount, sms.is_debit, sms.merchant = entry.amount, entry.is_debit, entry.merchant
+        on = resolve_date(entry.on, today_ist(now))
+        sms.account_id, sms.card_id = _manual_source(session, entry.via)
+        sms.occurred_at = sms.received_at if on is None else start_of_day_ist(on) + timedelta(hours=12)
+        card = sms.card_id is not None
+        sms.suggested_kind = TransactionKind.EXPENSE if (entry.is_debit or card) else TransactionKind.INCOME
+        sms.category_id = _manual_category(session, entry.category) if entry.category else _suggest_category(session, entry.merchant)
+        shares = _manual_shares(session, entry)
+    except ManualEntryError as exc:
+        _needs_review(sms, str(exc))
+        session.flush()
+        return
+
+    if reasons := _flag_possible_duplicate(session, sms):
+        _needs_review(sms, "; ".join(reasons))
+        session.flush()
+        return
+
+    body = ApproveSimple.model_validate(
+        {
+            "as": sms.suggested_kind.value,
+            "source": {"account_id": sms.account_id} if sms.account_id else {"card_id": sms.card_id},
+            "direction": "debit" if entry.is_debit else "credit",
+            "amount": entry.amount,
+            "occurred_on": on,
+            "description": entry.merchant,
+            "category_id": sms.category_id,
+            "shares": shares,
+            "tags": ["manual"],
+        }
+    )
+    try:
+        with session.begin_nested():  # a SAVEPOINT: if booking fails, the SMS still saves as "needs review"
+            sms_review.approve(session, sms, body, today_ist(now), now)
+    except DomainError as exc:
+        _needs_review(sms, str(exc))
+    session.flush()
+
+
+def _needs_review(sms: SmsMessage, reason: str) -> None:
+    sms.status, sms.needs_review, sms.note = SmsStatus.PENDING, True, f"Manual entry: {reason}"
+
+
+def _norm(value: str) -> str:
+    return " ".join(value.lower().split())
+
+
+def _manual_source(session: Session, via: str) -> tuple[uuid.UUID | None, uuid.UUID | None]:
+    """'4356' → last 4 digits; otherwise the account nickname / card name, with or without the bank."""
+    key = _norm(via)
+    accounts = session.scalars(select(BankAccount).where(BankAccount.is_archived.is_(False))).all()
+    cards = session.scalars(select(CreditCard).where(CreditCard.is_archived.is_(False))).all()
+    if key.isdigit() and len(key) == 4:
+        hits = [(a.id, None) for a in accounts if a.last4 == key] + [(None, c.id) for c in cards if c.last4 == key]
+    else:
+        hits = [(a.id, None) for a in accounts if _names_match(key, a.bank_name, a.nickname)]
+        hits += [(None, c.id) for c in cards if _names_match(key, c.bank_name, c.card_name)]
+    if not hits:
+        raise ManualEntryError(f"No account or card matches '{via}'")
+    if len(hits) > 1:
+        raise ManualEntryError(f"More than one account/card matches '{via}' — use the other identifier")
+    return hits[0]
+
+
+def _names_match(key: str, bank: str, name: str) -> bool:
+    """'Ace', 'Axis Bank Ace' and 'Axis Ace' all mean the Ace card from Axis Bank."""
+    name_n, bank_n = _norm(name), _norm(bank)
+    if key == name_n:
+        return True
+    if not key.endswith(f" {name_n}"):
+        return False
+    prefix = key[: -len(name_n) - 1]
+    return bank_n == prefix or bank_n.startswith(f"{prefix} ")
+
+
+def _manual_category(session: Session, name: str) -> uuid.UUID:
+    category = session.scalar(select(Category).where(func.lower(Category.name) == _norm(name)))
+    if category is None or category.is_archived:
+        raise ManualEntryError(f"No category called '{name}'")
+    return category.id
+
+
+def _manual_shares(session: Session, entry: ManualEntry) -> list[dict[str, object]]:
+    if not entry.split:
+        return []
+    people = {_norm(p.name): p for p in session.scalars(select(Person).where(Person.is_archived.is_(False)))}
+    shares = []
+    for item, amount in zip(entry.split, share_amounts(entry.amount, entry.split), strict=True):
+        person = people.get(_norm(item.name))
+        if person is None:
+            raise ManualEntryError(f"No person called '{item.name}' — add them on the People page first")
+        if amount <= 0:
+            raise ManualEntryError(f"{item.name}'s share would be ₹0")
+        shares.append({"person_id": person.id, "amount": amount})
+    return shares
