@@ -43,7 +43,7 @@ export function PillSelect<T extends string>({ label, value, options, onChange }
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        className="h-9 cursor-pointer appearance-none rounded-xl border border-line bg-surface pr-8 pl-3 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-primary"
+        className="h-9 cursor-pointer appearance-none rounded-xl border-2 border-outline bg-surface pr-8 pl-3 text-sm font-bold text-ink shadow-clay-xs transition-colors hover:bg-clay-ice focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -51,7 +51,7 @@ export function PillSelect<T extends string>({ label, value, options, onChange }
           </option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted" aria-hidden />
+      <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-ink" aria-hidden />
     </label>
   );
 }

@@ -9,7 +9,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, joinedload
 
@@ -21,6 +21,7 @@ from app.models import (
     ExpenseShare,
     MonthlySnapshot,
     Person,
+    PersonAdjustment,
     Transaction,
     TransactionKind,
 )
@@ -207,17 +208,29 @@ def _people(session: Session, p: Period) -> list[PersonLine]:
         .group_by(Transaction.person_id)
         .subquery()
     )
+    # Catch-up corrections: "owe more" counts with new shares, "owe less" with settlements.
+    a_before, a_upto = PersonAdjustment.occurred_at < _start(p.start), PersonAdjustment.occurred_at < _after(p.end)
+    in_period = and_(PersonAdjustment.occurred_at >= _start(p.start), a_upto)
+    adjusted = (
+        select(PersonAdjustment.person_id.label("pid"), sum_where(PersonAdjustment.amount, a_before).label("before"),
+               sum_where(PersonAdjustment.amount, in_period, PersonAdjustment.amount > 0).label("up"),
+               sum_where(PersonAdjustment.amount, in_period, PersonAdjustment.amount < 0).label("down"))
+        .group_by(PersonAdjustment.person_id)
+        .subquery()
+    )
     rows = session.execute(
-        select(Person.id, Person.name, shares.c.before, shares.c.upto, settled.c.before, settled.c.upto)
+        select(Person.id, Person.name, shares.c.before, shares.c.upto, settled.c.before, settled.c.upto,
+               adjusted.c.before, adjusted.c.up, adjusted.c.down)
         .outerjoin(shares, shares.c.pid == Person.id)
         .outerjoin(settled, settled.c.pid == Person.id)
+        .outerjoin(adjusted, adjusted.c.pid == Person.id)
         .order_by(Person.name)
     ).all()
     lines = []
-    for pid, name, sh_before, sh_upto, se_before, se_upto in rows:
-        owed_start = money(sh_before) - money(se_before)
-        new = money(sh_upto) - money(sh_before)
-        paid = money(se_upto) - money(se_before)
+    for pid, name, sh_before, sh_upto, se_before, se_upto, adj_before, adj_up, adj_down in rows:
+        owed_start = money(sh_before) - money(se_before) + money(adj_before)
+        new = money(sh_upto) - money(sh_before) + money(adj_up)
+        paid = money(se_upto) - money(se_before) - money(adj_down)
         pending = owed_start + new - paid
         if owed_start or new or paid or pending:
             lines.append(PersonLine(person_id=pid, name=name, owed_at_start=owed_start, new_shares=new, settled=paid, pending=pending))

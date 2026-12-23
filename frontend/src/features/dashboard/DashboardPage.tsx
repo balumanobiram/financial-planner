@@ -1,4 +1,4 @@
-import { CircleAlert, CreditCard, HandCoins, Landmark, PieChart, Scale } from "lucide-react";
+import { CircleAlert, ClipboardCheck, CreditCard, HandCoins, Landmark, PieChart, Scale } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
@@ -46,7 +46,18 @@ export function DashboardPage() {
   const [editing, setEditing] = useState<Transaction | null>(null);
 
   return (
-    <Page title="Dashboard">
+    <Page
+      title="Dashboard"
+      actions={
+        <Link
+          to="/catch-up"
+          className="press inline-flex h-11 items-center gap-2 rounded-control border-[2.5px] border-outline bg-surface px-3 text-sm font-bold text-ink shadow-clay hover:bg-clay-ice sm:px-4"
+        >
+          <ClipboardCheck className="size-4" aria-hidden />
+          Catch up
+        </Link>
+      }
+    >
       {dashboard.isPending ? (
         <DashboardSkeleton />
       ) : dashboard.isError ? (
@@ -146,7 +157,7 @@ const dueColumns: Column<CardDue>[] = [
 function CardName({ due }: { due: CardDue }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="size-2.5 shrink-0 rounded-full ring-1 ring-ink/10" style={{ background: due.color }} aria-hidden />
+      <span className="size-2.5 shrink-0 rounded-[4px] border-[1.5px] border-outline" style={{ background: due.color }} aria-hidden />
       <span>
         {due.card_name}
         {due.last4 && <span className="text-muted"> ••{due.last4}</span>}
@@ -273,7 +284,7 @@ function Recent({ items, onOpen, className }: { items: Transaction[]; onOpen: (t
 
 function SeeAll({ to, label }: { to: string; label: string }) {
   return (
-    <Link to={to} className="inline-flex h-9 items-center rounded-xl bg-surface-muted px-3 text-sm font-semibold hover:bg-line">
+    <Link to={to} className="inline-flex h-9 items-center rounded-xl border-2 border-outline bg-surface shadow-clay-xs press px-3 text-sm font-bold hover:bg-clay-ice">
       {label}
     </Link>
   );

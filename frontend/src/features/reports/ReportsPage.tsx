@@ -83,7 +83,7 @@ export function ReportsPage() {
       <div className="max-w-6xl space-y-5">
         <div className="flex flex-wrap items-end gap-3">
           {/* Five tabs don't fit a phone's width: the row scrolls sideways instead of wrapping. */}
-          <div role="tablist" aria-label="Report type" className="flex max-w-full overflow-x-auto rounded-xl bg-surface-muted p-1">
+          <div role="tablist" aria-label="Report type" className="flex max-w-full overflow-x-auto clay-track">
             {VIEWS.map((v) => (
               <button
                 key={v.value}
@@ -91,7 +91,7 @@ export function ReportsPage() {
                 role="tab"
                 aria-selected={query.view === v.value}
                 onClick={() => switchView(v.value)}
-                className={cn("h-8 shrink-0 rounded-lg px-3 text-sm font-semibold whitespace-nowrap", query.view === v.value ? "bg-surface shadow-sm" : "text-muted")}
+                className={cn("h-9 shrink-0 cursor-pointer rounded-xl px-3 text-sm font-bold whitespace-nowrap transition-colors", query.view === v.value ? "clay-seg-on" : "border-2 border-transparent text-muted hover:text-ink")}
               >
                 {v.label}
               </button>
@@ -210,8 +210,8 @@ function PeriodBar({ data, regenerating, onRegenerate }: { data: ReportData; reg
 const TONE_CLASS: Record<ReportData["insights"][number]["tone"], string> = {
   bad: "bg-pill-overdue text-pill-overdue-fg",
   warn: "bg-pill-duesoon text-pill-duesoon-fg",
-  good: "bg-positive/10 text-positive",
-  info: "bg-tint-blue text-tint-blue-fg",
+  good: "bg-clay-aqua text-ink",
+  info: "bg-clay-sky text-ink",
 };
 
 function ReportBody({ data }: { data: ReportData }) {
@@ -226,7 +226,7 @@ function ReportBody({ data }: { data: ReportData }) {
       {data.insights.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Insights">
           {data.insights.map((i) => (
-            <li key={i.text} className={cn("rounded-full px-3 py-1.5 text-sm font-medium", TONE_CLASS[i.tone])}>
+            <li key={i.text} className={cn("rounded-full border-2 border-outline px-3 py-1.5 text-sm font-bold", TONE_CLASS[i.tone])}>
               {i.text}
             </li>
           ))}
@@ -302,7 +302,7 @@ function Section({ title, subtitle, empty, emptyText = "Nothing in this period."
 
 type Row<K extends keyof ReportData> = ReportData[K] extends Array<infer T> ? T : never;
 
-const Swatch = ({ color }: { color: string }) => <span className="size-2.5 shrink-0 rounded-full ring-1 ring-ink/10" style={{ background: color }} aria-hidden />;
+const Swatch = ({ color }: { color: string }) => <span className="size-2.5 shrink-0 rounded-[4px] border-[1.5px] border-outline" style={{ background: color }} aria-hidden />;
 
 function categoryColumns(vs: string): Column<Row<"expense_categories">>[] {
   return [

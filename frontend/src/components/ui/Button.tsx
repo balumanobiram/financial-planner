@@ -6,18 +6,21 @@ import { cn } from "../../lib/cn";
 type Variant = "primary" | "accent" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
+// Clay buttons: ink outline + hard shadow, and they sink into the shadow on hover/press ("press").
+const clay = "border-[2.5px] border-outline shadow-clay press";
+
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-primary-fg hover:bg-primary-hover",
-  accent: "bg-accent text-accent-fg hover:bg-accent-hover",
-  secondary: "bg-surface-muted text-ink hover:bg-line",
-  ghost: "text-muted hover:bg-surface-muted hover:text-ink",
-  danger: "bg-pill-overdue text-pill-overdue-fg hover:brightness-95",
+  primary: cn(clay, "bg-primary text-primary-fg hover:bg-primary-hover"),
+  accent: cn(clay, "bg-accent text-accent-fg hover:bg-accent-hover"),
+  secondary: cn(clay, "bg-surface text-ink hover:bg-clay-ice"),
+  ghost: "text-muted transition-colors hover:bg-clay-ice hover:text-ink",
+  danger: cn(clay, "bg-clay-rose text-pill-overdue-fg"),
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 gap-1.5 px-3 text-xs",
-  md: "h-10 gap-2 px-4 text-sm",
-  lg: "h-12 gap-2 px-5 text-sm",
+  sm: "h-9 gap-1.5 rounded-xl px-3 text-xs",
+  md: "h-11 gap-2 rounded-control px-4 text-sm",
+  lg: "h-12 gap-2 rounded-control px-5 text-[15px]",
 };
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -46,9 +49,9 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-xl font-semibold whitespace-nowrap transition-colors",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-        "disabled:cursor-not-allowed disabled:opacity-60",
+        "inline-flex shrink-0 cursor-pointer items-center justify-center font-bold whitespace-nowrap",
+        "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary",
+        "disabled:cursor-not-allowed disabled:opacity-55 disabled:shadow-none",
         variants[variant],
         sizes[size],
         className,
@@ -75,8 +78,9 @@ export function IconButton({ label, icon, type = "button", className, ...rest }:
       aria-label={label}
       title={label}
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-ink",
-        "focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50",
+        "grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl border-2 border-transparent text-muted transition-colors",
+        "hover:border-outline hover:bg-clay-ice hover:text-ink",
+        "focus-visible:outline-3 focus-visible:outline-primary disabled:opacity-50",
         className,
       )}
       {...rest}

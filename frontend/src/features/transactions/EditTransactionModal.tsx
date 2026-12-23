@@ -171,12 +171,12 @@ function EditForm({
     <form id={formId} onSubmit={handleSubmit} noValidate className="space-y-4 pb-2">
       {serverError && <Notice tone="error">{serverError}</Notice>}
       {locked && (
-        <p className="rounded-xl bg-surface-muted px-3.5 py-2.5 text-sm text-muted">
+        <p className="rounded-control border-2 border-dashed border-dash bg-clay-ice px-3.5 py-2.5 text-sm text-muted">
           The amount and date of {txn.type === "settlement" ? "a repayment" : "an adjustment"} are fixed — delete it and record it again to change them.
         </p>
       )}
       {(txn.type === "transfer" || txn.type === "card_payment") && (
-        <p className="rounded-xl bg-surface-muted px-3.5 py-2.5 text-sm text-muted">
+        <p className="rounded-control border-2 border-dashed border-dash bg-clay-ice px-3.5 py-2.5 text-sm text-muted">
           {txn.direction === "debit" ? `${txn.source.name} → ${txn.counterpart?.name}` : `${txn.counterpart?.name} → ${txn.source.name}`}. Changes apply to both sides.
         </p>
       )}
@@ -267,7 +267,7 @@ function EditForm({
         </div>
       ) : (
         txn.shares.length > 0 && (
-          <div className="rounded-xl border border-line px-3.5 py-3 text-sm">
+          <div className="rounded-control border-2 border-dashed border-dash bg-clay-ice px-3.5 py-3 text-sm">
             <p className="font-medium">Split</p>
             <ul className="mt-1 space-y-0.5 text-muted">
               {txn.shares.map((s) => (

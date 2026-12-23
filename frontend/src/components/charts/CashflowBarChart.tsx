@@ -25,10 +25,10 @@ export function CashflowBarChart({
 }) {
   return (
     <div>
-      <ul className="mb-3 flex gap-4 text-xs font-medium text-muted">
+      <ul className="mb-3 flex gap-4 text-xs font-bold text-muted">
         {SERIES.map((s, i) => (
           <li key={s.key} className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full" style={{ background: s.color }} aria-hidden />
+            <span className="size-3 rounded-[4px] border-[1.5px] border-outline" style={{ background: s.color }} aria-hidden />
             {names[i]}
           </li>
         ))}
@@ -41,7 +41,7 @@ export function CashflowBarChart({
             <YAxis width={52} tickLine={false} axisLine={false} tick={tick} tickFormatter={(v: number) => formatINRCompact(v)} />
             <Tooltip cursor={{ fill: "var(--surface-muted)" }} content={CashflowTooltip} offset={12} allowEscapeViewBox={{ x: false, y: true }} />
             {SERIES.map((s, i) => (
-              <Bar key={s.key} dataKey={s.key} name={names[i]} fill={s.color} radius={[4, 4, 0, 0]} maxBarSize={14} isAnimationActive={false} />
+              <Bar key={s.key} dataKey={s.key} name={names[i]} fill={s.color} stroke="var(--outline)" strokeWidth={1.5} radius={[5, 5, 0, 0]} maxBarSize={16} isAnimationActive={false} />
             ))}
           </BarChart>
         </ResponsiveContainer>
@@ -54,13 +54,13 @@ export function CashflowBarChart({
 function CashflowTooltip({ active, payload, label }: TooltipContentProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="flex items-center gap-2.5 rounded-full bg-sidebar px-3.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg">
-      <span className="font-semibold">{label}</span>
+    <div className="flex items-center gap-2.5 rounded-xl border-2 border-outline bg-surface px-3.5 py-1.5 text-xs whitespace-nowrap text-ink shadow-clay-xs">
+      <span className="font-extrabold">{label}</span>
       {payload.map((p) => (
-        <span key={String(p.dataKey)} className="flex items-center gap-1.5 text-white/80">
-          <span className="size-2 rounded-full ring-1 ring-white/60" style={{ background: p.color }} aria-hidden />
+        <span key={String(p.dataKey)} className="flex items-center gap-1.5 text-muted">
+          <span className="size-2.5 rounded-[3px] border-[1.5px] border-outline" style={{ background: p.color }} aria-hidden />
           {p.name}
-          <span className="font-semibold text-white tabular-nums">{formatINR(String(p.value ?? 0), { showDecimals: false })}</span>
+          <span className="font-extrabold text-ink tabular-nums">{formatINR(String(p.value ?? 0), { showDecimals: false })}</span>
         </span>
       ))}
     </div>

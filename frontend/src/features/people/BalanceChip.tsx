@@ -2,8 +2,8 @@ import { cn } from "../../lib/cn";
 import { balanceChip } from "./peopleForms";
 
 const tones = {
-  owes: "bg-tint-blue text-tint-blue-fg",
-  settled: "bg-surface-muted text-muted",
+  owes: "bg-clay-sky text-ink",
+  settled: "bg-surface text-muted",
   credit: "bg-pill-duesoon text-pill-duesoon-fg",
 } as const;
 
@@ -11,7 +11,7 @@ const tones = {
 export function BalanceChip({ outstanding, className }: { outstanding: string; className?: string }) {
   const { label, tone } = balanceChip(outstanding);
   return (
-    <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap tabular-nums", tones[tone], className)}>
+    <span className={cn("inline-flex items-center rounded-full border-2 border-outline px-2.5 py-0.5 text-xs font-extrabold whitespace-nowrap tabular-nums", tones[tone], className)}>
       {label}
     </span>
   );

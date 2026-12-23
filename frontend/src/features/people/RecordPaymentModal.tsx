@@ -116,7 +116,7 @@ function PaymentForm({
       {serverError && <Notice tone="error">{serverError}</Notice>}
 
       <fieldset>
-        <legend className="mb-1.5 text-sm font-medium">What is this?</legend>
+        <legend className="mb-1.5 text-sm font-bold">What is this?</legend>
         <div className="grid grid-cols-2 gap-2">
           {(
             [
@@ -129,8 +129,8 @@ function PaymentForm({
               <label
                 key={option.value}
                 className={cn(
-                  "cursor-pointer rounded-xl border px-3.5 py-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary",
-                  selected ? "border-primary bg-tint-blue" : "border-line hover:bg-surface-muted",
+                  "cursor-pointer rounded-control border-2 px-3.5 py-3 transition-[background-color,border-color,box-shadow] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-primary",
+                  selected ? "border-outline bg-accent text-ink shadow-clay-xs" : "border-line bg-surface hover:border-outline hover:bg-clay-ice",
                 )}
               >
                 <input
@@ -163,7 +163,7 @@ function PaymentForm({
             <button
               type="button"
               onClick={() => set("amount", outstanding)}
-              className="mr-1 rounded-lg bg-tint-blue px-2.5 py-1 text-xs font-semibold text-primary hover:brightness-95"
+              className="mr-1 cursor-pointer rounded-lg border-2 border-outline bg-clay-sky px-2.5 py-0.5 text-xs font-bold text-ink hover:bg-accent-hover"
             >
               All {formatINR(outstanding, { showDecimals: false })}
             </button>

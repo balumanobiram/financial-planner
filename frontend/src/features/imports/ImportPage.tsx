@@ -154,23 +154,23 @@ export function ImportPage() {
 
             <label
               className={cn(
-                "flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-8 text-center transition-colors",
-                "focus-within:border-primary hover:border-primary hover:bg-tint-blue/40",
-                file ? "border-primary bg-tint-blue/40" : "border-line",
+                "flex cursor-pointer flex-col items-center gap-2 rounded-card border-[3px] border-dashed px-4 py-8 text-center transition-colors",
+                "focus-within:border-primary hover:border-primary hover:bg-clay-ice",
+                file ? "border-primary bg-clay-ice" : "border-dash",
               )}
             >
-              <span className="grid size-12 place-items-center rounded-full bg-tint-blue text-tint-blue-fg">
+              <span className="clay-tile grid size-14 -rotate-3 place-items-center rounded-2xl bg-clay-sky text-ink shadow-clay-sm">
                 {file ? <FileSpreadsheet className="size-6" aria-hidden /> : <Upload className="size-6" aria-hidden />}
               </span>
-              <span className="font-semibold">{file ? file.filename : "Choose a statement file"}</span>
+              <span className="font-display text-lg font-semibold">{file ? file.filename : "Choose a statement file"}</span>
               <span className="text-sm text-muted">{file ? "Tap to choose a different file" : ".csv or .xlsx, up to 5 MB"}</span>
               <input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" onChange={onPick} />
             </label>
             {fileError && <Notice tone="error">{fileError}</Notice>}
             {previewImport.isError && <Notice tone="error">{previewImport.error.message}</Notice>}
 
-            <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-tint-blue/60 px-4 py-3">
-              <FileSpreadsheet className="size-5 shrink-0 text-tint-blue-fg" aria-hidden />
+            <div className="flex flex-wrap items-center gap-3 rounded-control border-2 border-dashed border-dash bg-clay-ice px-4 py-3">
+              <FileSpreadsheet className="size-5 shrink-0 text-link" aria-hidden />
               <p className="min-w-0 flex-1 text-sm">
                 <span className="font-semibold">Logging a month by hand?</span> Fill one row per transaction in our Excel template, then
                 choose it above. Its Category column lists your categories.
@@ -233,7 +233,7 @@ export function ImportPage() {
 
         {step === "done" && (
           <Card flush className="flex flex-col items-center gap-3 px-5 py-10 text-center">
-            <span className="grid size-14 place-items-center rounded-full bg-tint-blue text-tint-blue-fg">
+            <span className="clay-tile grid size-16 rotate-3 place-items-center rounded-2xl bg-clay-sky text-ink shadow-clay-sm">
               <CircleCheck className="size-7" aria-hidden />
             </span>
             <h2 className="text-lg font-semibold">
@@ -245,7 +245,7 @@ export function ImportPage() {
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               <Link
                 to={`/transactions?${new URLSearchParams({ ...(apiSource ?? {}), q: "imported" })}`}
-                className="inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-fg hover:bg-primary-hover"
+                className="press inline-flex h-11 items-center rounded-control border-[2.5px] border-outline bg-primary px-4 text-sm font-bold text-primary-fg shadow-clay hover:bg-primary-hover"
               >
                 See them
               </Link>
@@ -275,13 +275,13 @@ function Stepper({ current }: { current: Exclude<Step, "done"> }) {
         <li key={s.key} className="flex items-center gap-2" aria-current={i === index ? "step" : undefined}>
           <span
             className={cn(
-              "grid size-7 place-items-center rounded-full text-xs font-bold",
-              i < index ? "bg-primary text-primary-fg" : i === index ? "bg-tint-blue text-primary ring-2 ring-primary" : "bg-surface-muted text-muted",
+              "grid size-8 place-items-center rounded-full border-2 font-display text-sm font-semibold",
+              i < index ? "border-outline bg-primary text-primary-fg" : i === index ? "border-outline bg-accent text-ink shadow-clay-xs" : "border-line bg-surface text-muted",
             )}
           >
             {i + 1}
           </span>
-          <span className={cn("font-medium", i === index ? "text-ink" : "text-muted max-sm:sr-only")}>{s.label}</span>
+          <span className={cn("font-bold", i === index ? "text-ink" : "text-muted max-sm:sr-only")}>{s.label}</span>
           {i < STEPS.length - 1 && <span className="h-px w-6 bg-line sm:w-10" aria-hidden />}
         </li>
       ))}

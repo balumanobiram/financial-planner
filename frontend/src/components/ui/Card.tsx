@@ -10,7 +10,7 @@ type CardProps = HTMLAttributes<HTMLDivElement> & {
   flush?: boolean;
 };
 
-/** The base white surface: 18px radius, soft shadow, no border. */
+/** The base clay surface: white, 3px ink outline, 24px radius, hard offset shadow. */
 export function Card({ className, flush = false, ...rest }: CardProps) {
-  return <div className={cn("rounded-card bg-surface shadow-card", !flush && "p-5 sm:p-6", className)} {...rest} />;
+  return <div className={cn("clay", !flush && "p-5 sm:p-6", className)} {...rest} />;
 }

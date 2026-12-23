@@ -7,11 +7,12 @@ import { Money } from "./Money";
 
 export type Tint = "indigo" | "sky" | "blue" | "cyan";
 
+// Pastel clay blocks with an ink icon (colour is decoration; the label carries the meaning).
 const tints: Record<Tint, string> = {
-  indigo: "bg-tint-indigo text-tint-indigo-fg",
-  sky: "bg-tint-sky text-tint-sky-fg",
-  blue: "bg-tint-blue text-tint-blue-fg",
-  cyan: "bg-tint-cyan text-tint-cyan-fg",
+  indigo: "bg-clay-periwinkle",
+  sky: "bg-clay-sky",
+  blue: "bg-tint-blue",
+  cyan: "bg-clay-aqua",
 };
 
 type StatCardProps = {
@@ -48,7 +49,7 @@ export function StatCard({
   return (
     <Card flush className={cn("flex items-center gap-4 p-4 sm:p-5", tileOnMobile && "max-lg:flex-col max-lg:items-stretch max-lg:gap-2", className)}>
       <div className={cn("flex items-center justify-between gap-2", !tileOnMobile && "contents")}>
-        <span className={cn("grid size-11 shrink-0 place-items-center rounded-full", tints[tint])}>
+        <span className={cn("clay-tile grid size-12 shrink-0 place-items-center text-ink", tints[tint])}>
           <Icon className="size-5" aria-hidden />
         </span>
         {tileOnMobile && <span className="lg:hidden">{chip}</span>}
@@ -56,10 +57,10 @@ export function StatCard({
       <div className="min-w-0 flex-1">
         {/* Chip shares the label row so the amount gets the card's full width. */}
         <div className="flex items-center justify-between gap-2">
-          <p className="truncate text-[13px] font-medium text-muted">{label}</p>
+          <p className="truncate text-[13px] font-bold text-muted">{label}</p>
           {chip && <span className={cn(tileOnMobile && "max-lg:hidden")}>{chip}</span>}
         </div>
-        <p className="mt-0.5 truncate text-2xl leading-tight font-bold tabular-nums">
+        <p className="mt-0.5 truncate font-display text-[26px] leading-tight font-semibold tabular-nums">
           {amount !== undefined ? <Money value={amount} showDecimals={showDecimals} /> : value}
         </p>
       </div>
@@ -74,8 +75,8 @@ export function ChangeChip({ value, goodWhen = "up" }: { value: number; goodWhen
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
-        good ? "bg-positive/10 text-positive" : "bg-negative/10 text-negative",
+        "inline-flex shrink-0 items-center gap-0.5 rounded-full border-2 border-outline px-1.5 py-px text-[11px] font-extrabold tabular-nums",
+        good ? "bg-clay-aqua text-ink" : "bg-clay-rose text-pill-overdue-fg",
       )}
     >
       {up ? "+" : "−"}

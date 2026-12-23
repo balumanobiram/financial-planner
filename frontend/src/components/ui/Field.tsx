@@ -24,12 +24,12 @@ function FieldShell({ id, label, error, hint, children, className }: FieldShellP
   const messageId = `${id}-message`;
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-bold">
         {label}
       </label>
       {children(message ? messageId : undefined)}
       {message && (
-        <p id={messageId} className={cn("mt-1.5 text-xs", error ? "font-medium text-negative" : "text-muted")}>
+        <p id={messageId} className={cn("mt-1.5 text-xs", error ? "font-bold text-negative" : "font-medium text-muted")}>
           {message}
         </p>
       )}
@@ -40,9 +40,10 @@ function FieldShell({ id, label, error, hint, children, className }: FieldShellP
 const controlClass = (error?: string) =>
   cn(
     // 16px text: iOS zooms the page when focusing anything smaller.
-    "w-full rounded-xl border bg-surface px-3.5 text-base text-ink placeholder:text-muted/70",
-    "focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none",
-    error ? "border-negative" : "border-line",
+    // Clay input: ink outline; on focus it lifts onto a blue offset shadow.
+    "w-full rounded-control border-[2.5px] bg-surface px-3.5 text-base font-semibold text-ink placeholder:font-medium placeholder:text-muted/70",
+    "transition-shadow focus:shadow-[3px_3px_0_var(--primary)] focus:outline-none",
+    error ? "border-negative shadow-[3px_3px_0_var(--negative)]" : "border-outline",
   );
 
 type CommonProps = { label: string; error?: string; hint?: string };
@@ -100,7 +101,7 @@ export function SelectField({
           >
             {children}
           </select>
-          <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" aria-hidden />
+          <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink" aria-hidden />
         </div>
       )}
     </FieldShell>

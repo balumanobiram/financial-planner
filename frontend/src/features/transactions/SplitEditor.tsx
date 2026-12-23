@@ -30,14 +30,14 @@ export function SplitEditor({ total, people, rows, unit, result, showErrors, onC
   const setRow = (i: number, patch: Partial<PersonRow>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)), unit);
 
   if (people.length === 0) {
-    return <p className="rounded-xl bg-surface-muted px-3.5 py-2.5 text-sm text-muted">Add people on the People page first, then split with them here.</p>;
+    return <p className="rounded-control border-2 border-dashed border-dash bg-clay-ice px-3.5 py-2.5 text-sm text-muted">Add people on the People page first, then split with them here.</p>;
   }
 
   return (
     <fieldset className="space-y-2">
       <legend className="sr-only">Who owes you</legend>
       <div className="flex flex-wrap items-center gap-1.5">
-        <div role="radiogroup" aria-label="Split by" className="inline-flex rounded-lg bg-surface-muted p-0.5 text-xs font-semibold">
+        <div role="radiogroup" aria-label="Split by" className="inline-flex clay-track rounded-xl text-xs font-semibold">
           {(["amount", "percent"] as const).map((u) => (
             <button
               key={u}
@@ -45,7 +45,7 @@ export function SplitEditor({ total, people, rows, unit, result, showErrors, onC
               role="radio"
               aria-checked={unit === u}
               onClick={() => onChange(rows.map((r) => ({ ...r, value: "" })), u)}
-              className={cn("rounded-md px-2.5 py-1", unit === u ? "bg-surface text-ink shadow-sm" : "text-muted")}
+              className={cn("cursor-pointer rounded-lg px-2.5 py-1 font-bold transition-colors", unit === u ? "clay-seg-on" : "border-2 border-transparent text-muted hover:text-ink")}
             >
               {u === "amount" ? "₹ amounts" : "% of total"}
             </button>
@@ -114,7 +114,7 @@ export function SplitEditor({ total, people, rows, unit, result, showErrors, onC
       {(showErrors || result.error?.startsWith("Shares")) && result.error && <p className="text-xs font-medium text-negative">{result.error}</p>}
       {result.mine !== null && (
         <p
-          className={cn("rounded-xl px-3.5 py-2.5 text-sm", toPaise(result.mine) < 0n ? "bg-pill-overdue text-pill-overdue-fg" : "bg-surface-muted text-muted")}
+          className={cn("rounded-xl px-3.5 py-2.5 text-sm", toPaise(result.mine) < 0n ? "bg-pill-overdue text-pill-overdue-fg" : "border-2 border-dashed border-dash bg-clay-ice text-muted")}
           aria-live="polite"
         >
           Your share (counted in charts): <span className="font-semibold text-ink tabular-nums">{formatINR(result.mine)}</span>

@@ -139,7 +139,7 @@ function CardForm({ formId, card, serverError, onSubmit }: CardFormProps) {
       </div>
 
       <fieldset>
-        <legend className="mb-1.5 text-sm font-medium">Network</legend>
+        <legend className="mb-1.5 text-sm font-bold">Network</legend>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {CARD_NETWORKS.map((n) => {
             const selected = values.network === n.value;
@@ -147,9 +147,9 @@ function CardForm({ formId, card, serverError, onSubmit }: CardFormProps) {
               <label
                 key={n.value}
                 className={cn(
-                  "flex h-12 cursor-pointer flex-col items-center justify-center rounded-xl border text-ink transition-colors",
-                  "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary",
-                  selected ? "border-primary bg-tint-blue" : "border-line hover:bg-surface-muted",
+                  "flex h-12 cursor-pointer flex-col items-center justify-center rounded-xl border-2 text-ink transition-[background-color,border-color,box-shadow]",
+                  "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-primary",
+                  selected ? "border-outline bg-accent text-ink shadow-clay-xs" : "border-line bg-surface hover:border-outline hover:bg-clay-ice",
                 )}
               >
                 <input
@@ -173,7 +173,7 @@ function CardForm({ formId, card, serverError, onSubmit }: CardFormProps) {
       </fieldset>
 
       <fieldset>
-        <legend className="mb-1.5 text-sm font-medium">Card colour</legend>
+        <legend className="mb-1.5 text-sm font-bold">Card colour</legend>
         <div className="flex flex-wrap items-center gap-2">
           {CARD_COLOR_PRESETS.map((preset) => {
             const selected = values.color.toLowerCase() === preset.value;
@@ -186,8 +186,8 @@ function CardForm({ formId, card, serverError, onSubmit }: CardFormProps) {
                 aria-pressed={selected}
                 title={preset.label}
                 className={cn(
-                  "grid size-9 place-items-center rounded-full ring-offset-2 transition-shadow focus-visible:outline-2 focus-visible:outline-primary",
-                  selected ? "ring-2 ring-primary" : "ring-1 ring-line",
+                  "grid size-9 cursor-pointer place-items-center rounded-full border-2 border-outline ring-offset-2 transition-shadow focus-visible:outline-3 focus-visible:outline-primary",
+                  selected ? "shadow-clay-xs ring-3 ring-primary" : "",
                 )}
                 style={{ background: preset.value, color: readableTextOn(preset.value) }}
               >
@@ -195,7 +195,7 @@ function CardForm({ formId, card, serverError, onSubmit }: CardFormProps) {
               </button>
             );
           })}
-          <label className="relative grid size-9 cursor-pointer place-items-center rounded-full bg-[conic-gradient(red,yellow,lime,cyan,blue,magenta,red)] ring-1 ring-line" title="Custom colour">
+          <label className="relative grid size-9 cursor-pointer place-items-center rounded-full bg-[conic-gradient(red,yellow,lime,cyan,blue,magenta,red)] border-2 border-outline" title="Custom colour">
             <span className="sr-only">Custom colour</span>
             <input
               type="color"

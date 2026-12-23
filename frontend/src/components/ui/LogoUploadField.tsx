@@ -43,7 +43,7 @@ export function LogoUploadField({ bankName, logo, uploading, error, onUpload }: 
   const message = fileError ?? error;
   return (
     <div>
-      <p id={id} className="mb-1.5 text-sm font-medium">
+      <p id={id} className="mb-1.5 text-sm font-bold">
         Bank logo
       </p>
       <div className="flex items-center gap-3">

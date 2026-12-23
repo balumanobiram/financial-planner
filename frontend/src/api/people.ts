@@ -8,6 +8,7 @@ import { useInvalidateMoney } from "./invalidate";
 export type PersonTotals = {
   shared_total: string;
   settled_total: string;
+  adjusted_total: string; // Catch-up corrections: + owe more, − owe less
   outstanding: string; // > 0 → they owe you
   received_total: string;
 };
@@ -24,12 +25,14 @@ export type Person = {
 };
 
 export type HistoryEntry = {
-  type: "shared_expense" | "settlement" | "income";
-  transaction_id: string;
+  type: "shared_expense" | "settlement" | "income" | "adjustment";
+  /** Null for adjustments (no money moved); delete adjustment_id to undo those instead. */
+  transaction_id: string | null;
+  adjustment_id?: string | null;
   occurred_at: string;
   description: string | null;
   amount: string;
-  source: { kind: "account" | "card"; id: string; name: string };
+  source: { kind: "account" | "card"; id: string; name: string } | null;
   total_spent: string | null;
   status: "paid" | "partpaid" | "open" | null;
   remaining: string | null;

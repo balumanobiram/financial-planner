@@ -6,7 +6,6 @@ import {
   useRefreshAccountLogo,
   useSetArchived,
   type BankAccount,
-  type ReconcileResponse,
 } from "../../api/accounts";
 import { Page } from "../../components/layout/Page";
 import { Button } from "../../components/ui/Button";
@@ -16,18 +15,12 @@ import { Notice } from "../../components/ui/Notice";
 import { Loading, Skeleton, StatCardSkeleton } from "../../components/ui/Skeleton";
 import { StatCard } from "../../components/ui/StatCard";
 import { cn } from "../../lib/cn";
-import { formatINRSigned } from "../../lib/money";
 import { AccountCard } from "./AccountCard";
 import { AccountFormModal, type AccountFormTarget } from "./AccountFormModal";
-import { ReconcileModal } from "./ReconcileModal";
+import { AdjustModal } from "../catchUp/AdjustModal";
+import { accountAdjustable } from "../catchUp/catchUp";
 
 type PageNotice = { tone: "success" | "error"; text: string } | null;
-
-function reconcileMessage({ account, adjustment }: ReconcileResponse): string {
-  return adjustment
-    ? `${account.nickname} reconciled — adjustment of ${formatINRSigned(adjustment.amount)} recorded.`
-    : `${account.nickname} already matched your bank. Nothing changed.`;
-}
 
 export function AccountsPage() {
   const accounts = useAccounts();
@@ -148,10 +141,10 @@ export function AccountsPage() {
           setNotice({ tone: "success", text: formTarget?.mode === "edit" ? `${account.nickname} updated.` : `${account.nickname} added.` })
         }
       />
-      <ReconcileModal
-        account={reconciling}
+      <AdjustModal
+        item={reconciling && accountAdjustable(reconciling)}
         onClose={() => setReconciling(null)}
-        onDone={(result) => setNotice({ tone: "success", text: reconcileMessage(result) })}
+        onDone={(text) => setNotice({ tone: "success", text })}
       />
     </Page>
   );

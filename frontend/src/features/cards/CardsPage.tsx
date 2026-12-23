@@ -12,6 +12,8 @@ import { StatCard } from "../../components/ui/StatCard";
 import { cn } from "../../lib/cn";
 import { formatDateShort } from "../../lib/dates";
 import { CardFormModal, type CardFormTarget } from "./CardFormModal";
+import { AdjustModal } from "../catchUp/AdjustModal";
+import { cardAdjustable } from "../catchUp/catchUp";
 import { CardTile } from "./CardTile";
 import { DUE_SOON_DAYS } from "./cardForm";
 import { useQuickAdd } from "../transactions/quickAddContext";
@@ -27,6 +29,7 @@ export function CardsPage() {
   const [formTarget, setFormTarget] = useState<CardFormTarget>(null);
   const [notice, setNotice] = useState<PageNotice>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const [adjusting, setAdjusting] = useState<CreditCard | null>(null);
 
   const items = cards.data?.items ?? [];
   const active = items.filter((c) => !c.is_archived); // already sorted by pay-by date
@@ -71,6 +74,7 @@ export function CardsPage() {
       onEdit={() => setFormTarget({ mode: "edit", card })}
       onArchiveToggle={() => toggleArchived(card)}
       onRefreshLogo={() => refresh(card)}
+      onAdjust={() => setAdjusting(card)}
       onPay={() => quickAdd({ type: "card_payment", card: card.id, amount: toPaise(card.outstanding) > 0n ? card.outstanding : "" })}
     />
   );
@@ -140,6 +144,11 @@ export function CardsPage() {
         )}
       </div>
 
+      <AdjustModal
+        item={adjusting && cardAdjustable(adjusting)}
+        onClose={() => setAdjusting(null)}
+        onDone={(text) => setNotice({ tone: "success", text })}
+      />
       <CardFormModal
         target={formTarget}
         onClose={() => setFormTarget(null)}

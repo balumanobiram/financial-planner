@@ -32,9 +32,9 @@ export function Chip({ selected, onClick, children, className }: { selected: boo
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border px-3 text-sm font-medium whitespace-nowrap transition-colors",
-        "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary",
-        selected ? "border-primary bg-tint-blue text-primary" : "border-line bg-surface hover:bg-surface-muted",
+        "inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-xl border-2 px-3 text-sm font-bold whitespace-nowrap transition-[background-color,border-color,box-shadow]",
+        "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        selected ? "border-outline bg-accent text-ink shadow-clay-xs" : "border-line bg-surface hover:border-outline hover:bg-clay-ice",
         className,
       )}
     >
@@ -149,7 +149,7 @@ export function CategoryGrid({
   const expanded = showAll || selectedIndex >= FIRST_ROWS;
   const shown = expanded ? ordered : ordered.slice(0, FIRST_ROWS);
 
-  const tile = "flex h-[4.5rem] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] leading-tight font-medium transition-colors";
+  const tile = "flex h-[4.5rem] flex-col items-center justify-center gap-1 cursor-pointer rounded-control border-2 px-1 text-[11px] leading-tight font-bold transition-[background-color,border-color,box-shadow]";
   return (
     <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5">
       {shown.map((c) => {
@@ -160,7 +160,7 @@ export function CategoryGrid({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(on ? "" : c.id)}
-            className={cn(tile, "focus-visible:outline-2 focus-visible:outline-primary", on ? "bg-tint-blue ring-2 ring-primary" : "hover:bg-surface-muted")}
+            className={cn(tile, "focus-visible:outline-3 focus-visible:outline-primary", on ? "border-outline bg-accent shadow-clay-xs" : "border-transparent hover:bg-clay-ice")}
           >
             <CategoryIcon icon={c.icon} color={c.color} size="sm" />
             <span className="w-full truncate text-center">{c.name}</span>
@@ -168,14 +168,14 @@ export function CategoryGrid({
         );
       })}
       {!expanded && ordered.length > FIRST_ROWS ? (
-        <button type="button" onClick={() => setShowAll(true)} className={cn(tile, "text-muted hover:bg-surface-muted")}>
-          <span className="grid size-8 place-items-center rounded-full bg-surface-muted text-xs font-bold">+{ordered.length - FIRST_ROWS}</span>
+        <button type="button" onClick={() => setShowAll(true)} className={cn(tile, "border-transparent text-muted hover:bg-clay-ice")}>
+          <span className="grid size-8 place-items-center rounded-[10px] border-2 border-outline bg-clay-ice text-xs font-extrabold text-ink">+{ordered.length - FIRST_ROWS}</span>
           More
         </button>
       ) : (
         onNew && (
-          <button type="button" onClick={onNew} className={cn(tile, "text-muted hover:bg-surface-muted")}>
-            <span className="grid size-8 place-items-center rounded-full border border-dashed border-muted/60">
+          <button type="button" onClick={onNew} className={cn(tile, "border-transparent text-muted hover:bg-clay-ice")}>
+            <span className="grid size-8 place-items-center rounded-[10px] border-2 border-dashed border-dash">
               <Plus className="size-4" aria-hidden />
             </span>
             New

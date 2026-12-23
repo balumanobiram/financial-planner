@@ -251,7 +251,7 @@ function SplitForm({
         {errors.rows && <p className="text-xs font-medium text-negative">{errors.rows}</p>}
         {mine !== null && (
           <p
-            className={cn("rounded-xl px-3.5 py-2.5 text-sm", toPaise(mine) < 0n ? "bg-pill-overdue text-pill-overdue-fg" : "bg-surface-muted text-muted")}
+            className={cn("rounded-xl px-3.5 py-2.5 text-sm", toPaise(mine) < 0n ? "bg-pill-overdue text-pill-overdue-fg" : "border-2 border-dashed border-dash bg-clay-ice text-muted")}
             aria-live="polite"
           >
             Your share: <span className="font-semibold text-ink tabular-nums">{formatINR(mine)}</span>

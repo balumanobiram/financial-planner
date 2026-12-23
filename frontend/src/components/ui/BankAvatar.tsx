@@ -1,11 +1,6 @@
 import { cn } from "../../lib/cn";
 
-const TINTS = [
-  "bg-tint-indigo text-tint-indigo-fg",
-  "bg-tint-sky text-tint-sky-fg",
-  "bg-tint-blue text-tint-blue-fg",
-  "bg-tint-cyan text-tint-cyan-fg",
-];
+const TINTS = ["bg-clay-periwinkle", "bg-clay-sky", "bg-tint-blue", "bg-clay-aqua"];
 
 /** "HDFC Bank" → "HB", "Paytm" → "PA". */
 function bankInitials(name: string): string {
@@ -27,7 +22,7 @@ export function BankAvatar({ name, className }: { name: string; className?: stri
   return (
     <span
       aria-hidden
-      className={cn("grid size-11 shrink-0 place-items-center rounded-full text-sm font-bold", tintFor(name), className)}
+      className={cn("grid size-11 shrink-0 place-items-center rounded-[14px] border-2 border-outline font-display text-sm font-semibold text-ink", tintFor(name), className)}
     >
       {bankInitials(name)}
     </span>

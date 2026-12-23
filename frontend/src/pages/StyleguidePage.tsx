@@ -136,7 +136,7 @@ export function StyleguidePage() {
 
           <Section title="Money">
             <Card>
-              <ul className="divide-y divide-line text-sm">
+              <ul className="divide-y-2 divide-line text-sm">
                 {["123456", "1234567.89", "-2500.5", "0", "99999999.99"].map((v) => (
                   <li key={v} className="flex items-center justify-between py-2.5">
                     <code className="text-muted">"{v}"</code>

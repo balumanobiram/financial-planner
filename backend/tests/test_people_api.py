@@ -62,7 +62,7 @@ def balance(api: TestClient, account_id: str) -> str:
 class TestPeopleCrud:
     def test_new_person_owes_nothing(self, api: TestClient) -> None:
         p = person(api)
-        assert p["totals"] == {"shared_total": "0.00", "settled_total": "0.00", "outstanding": "0.00", "received_total": "0.00"}
+        assert p["totals"] == {"shared_total": "0.00", "settled_total": "0.00", "adjusted_total": "0.00", "outstanding": "0.00", "received_total": "0.00"}
 
     def test_validation(self, api: TestClient) -> None:
         assert api.post("/people", json={"name": ""}).status_code == 422
@@ -84,7 +84,7 @@ class TestIncomeFromPerson:
 
         assert txn["kind"] == "income" and txn["amount"] == "5000.00" and txn["person_id"] == dad["id"]
         assert balance(api, account["id"]) == "15000.00"
-        assert totals(api, dad["id"]) == {"shared_total": "0.00", "settled_total": "0.00", "outstanding": "0.00", "received_total": "5000.00"}
+        assert totals(api, dad["id"]) == {"shared_total": "0.00", "settled_total": "0.00", "adjusted_total": "0.00", "outstanding": "0.00", "received_total": "5000.00"}
 
     def test_future_date_refused(self, api: TestClient, account: dict[str, Any]) -> None:
         dad = person(api, "Dad")
@@ -158,7 +158,7 @@ class TestSettlements:
         post(api, f"/people/{arjun['id']}/settlements", {"account_id": account["id"], "amount": "650.00"})
 
         detail = api.get(f"/people/{arjun['id']}").json()
-        assert detail["totals"] == {"shared_total": "800.00", "settled_total": "650.00", "outstanding": "150.00", "received_total": "0.00"}
+        assert detail["totals"] == {"shared_total": "800.00", "settled_total": "650.00", "adjusted_total": "0.00", "outstanding": "150.00", "received_total": "0.00"}
         shared = [e for e in detail["history"] if e["type"] == "shared_expense"]
         # Newest first: the 10 Oct share is part-paid (oldest-first allocation), the 1 Oct share fully paid.
         assert [(e["occurred_at"][:10], e["status"], e["remaining"]) for e in shared] == [

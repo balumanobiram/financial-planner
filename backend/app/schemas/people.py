@@ -45,7 +45,8 @@ class PersonUpdate(_Input):
 class PersonTotalsRead(BaseModel):
     shared_total: Decimal = Field(description="Everything they've been marked as owing")
     settled_total: Decimal = Field(description="Everything they've paid back")
-    outstanding: Decimal = Field(description="shared − settled; > 0 means they owe you")
+    adjusted_total: Decimal = Field(description="Catch-up corrections: + they owe more, − they owe less")
+    outstanding: Decimal = Field(description="shared − settled + adjusted; > 0 means they owe you")
     received_total: Decimal = Field(description="Money they sent that wasn't repayment (income)")
 
 
@@ -120,6 +121,7 @@ class HistoryType(StrEnum):
     SHARED_EXPENSE = "shared_expense"
     SETTLEMENT = "settlement"
     INCOME = "income"
+    ADJUSTMENT = "adjustment"  # a Catch-up "set what they owe" correction (no money moved)
 
 
 class SourceRead(BaseModel):
@@ -130,11 +132,12 @@ class SourceRead(BaseModel):
 
 class HistoryEntry(BaseModel):
     type: HistoryType
-    transaction_id: uuid.UUID = Field(description="Delete this transaction to undo the entry")
+    transaction_id: uuid.UUID | None = Field(default=None, description="Delete this transaction to undo the entry")
+    adjustment_id: uuid.UUID | None = Field(default=None, description="Adjustments only: delete it to undo")
     occurred_at: datetime
     description: str | None
-    amount: Decimal = Field(description="Their share (shared expense) or what they paid (settlement/income)")
-    source: SourceRead
+    amount: Decimal = Field(description="Their share (shared expense), what they paid (settlement/income) or the correction (adjustment, signed)")
+    source: SourceRead | None = Field(default=None, description="Null for adjustments")
     # shared expenses only
     total_spent: Decimal | None = None
     status: Literal["paid", "partpaid", "open"] | None = None

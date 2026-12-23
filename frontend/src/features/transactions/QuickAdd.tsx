@@ -19,8 +19,9 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
   const [prefill, setPrefill] = useState<Partial<QuickAddValues> | null>(null);
   const [toast, setToast] = useState<Toast>(null);
   const open = useCallback<OpenQuickAdd>((p) => setPrefill(p ?? {}), []);
-  // The import review has its own sticky action bar where the button would sit.
-  const showButton = !useLocation().pathname.startsWith("/import");
+  // Import review and Catch up have their own sticky action bar where the button would sit.
+  const { pathname } = useLocation();
+  const showButton = !pathname.startsWith("/import") && !pathname.startsWith("/catch-up");
 
   // Desktop shortcut: press "n" anywhere that isn't a text field.
   useEffect(() => {
@@ -46,12 +47,12 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
           aria-label="Add transaction"
           title="Add transaction (N)"
           className={cn(
-            "fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full",
-            "bg-accent text-accent-fg shadow-lg shadow-sidebar/25 transition-transform hover:bg-accent-hover active:scale-95",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:right-8 lg:bottom-8",
+            "fixed right-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-30 grid size-14 cursor-pointer place-items-center rounded-[20px]",
+            "border-[3px] border-outline bg-primary text-primary-fg shadow-clay press hover:bg-primary-hover",
+            "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary lg:right-8 lg:bottom-8",
           )}
         >
-          <Plus className="size-6" aria-hidden />
+          <Plus className="size-7" strokeWidth={2.75} aria-hidden />
         </button>
       )}
 
@@ -81,21 +82,21 @@ function SavedToast({ toast, onDismiss }: { toast: Toast; onDismiss: () => void 
   }, [toast]); // restart only when a new toast arrives
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:bottom-8">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(11rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:bottom-8">
       {toast && (
-        <div className="pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-sidebar py-2.5 pr-2 pl-4 text-sm text-white shadow-xl motion-safe:animate-pop-in">
+        <div className="pointer-events-auto flex max-w-md items-center gap-3 rounded-control border-[2.5px] border-outline bg-ink py-2.5 pr-2 pl-4 text-sm font-semibold text-page shadow-[4px_4px_0_var(--primary)] motion-safe:animate-pop-in">
           <span className="min-w-0 flex-1">{remove.isSuccess ? "Removed." : remove.isError ? remove.error.message : toast.text}</span>
           {!remove.isSuccess && (
             <button
               type="button"
               disabled={remove.isPending}
               onClick={() => remove.mutate(toast.undoId, { onSuccess: () => (timer.current = window.setTimeout(onDismiss, 1500)) })}
-              className="h-8 rounded-lg px-3 font-semibold text-sidebar-active hover:bg-white/10 disabled:opacity-60"
+              className="h-8 cursor-pointer rounded-lg px-3 font-extrabold text-accent hover:bg-page/10 disabled:opacity-60"
             >
               Undo
             </button>
           )}
-          <button type="button" onClick={onDismiss} aria-label="Dismiss" className="grid size-8 place-items-center rounded-lg text-white/70 hover:bg-white/10">
+          <button type="button" onClick={onDismiss} aria-label="Dismiss" className="grid size-8 place-items-center rounded-lg text-page/70 hover:bg-page/10">
             <X className="size-4" aria-hidden />
           </button>
         </div>

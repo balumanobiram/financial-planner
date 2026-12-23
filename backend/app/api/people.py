@@ -27,7 +27,8 @@ _ORM_FIELDS = [name for name in PersonRead.model_fields if name != "totals"]
 
 def _totals(t: PersonTotals) -> PersonTotalsRead:
     return PersonTotalsRead(
-        shared_total=t.shared_total, settled_total=t.settled_total, outstanding=t.outstanding, received_total=t.received_total
+        shared_total=t.shared_total, settled_total=t.settled_total, adjusted_total=t.adjusted_total,
+        outstanding=t.outstanding, received_total=t.received_total
     )
 
 

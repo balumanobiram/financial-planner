@@ -4,16 +4,25 @@ import { NavLink, useLocation } from "react-router";
 
 import { cn } from "../../lib/cn";
 import { Modal } from "../ui/Modal";
+import { ThemeSwitch } from "../ui/ThemeSwitch";
 import { MOBILE_TABS, MORE_ITEMS } from "./nav";
 import { NavBadge } from "./NavBadge";
 
 const tabClass = (active: boolean) =>
   cn(
-    "flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
-    active ? "text-sidebar-active" : "text-sidebar-fg",
+    "group flex h-16 w-full cursor-pointer flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold transition-colors",
+    "focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-primary",
+    active ? "text-ink" : "text-muted",
   );
 
-/** Phone/tablet (<1024px) bottom tab bar. */
+/** Icon sits in a pill that fills with sky + ink outline when its tab is active. */
+const iconPill = (active: boolean) =>
+  cn(
+    "relative grid h-8 w-12 place-items-center rounded-full border-2 transition-colors",
+    active ? "border-outline bg-accent" : "border-transparent group-hover:bg-clay-ice",
+  );
+
+/** Phone/tablet (<1024px) bottom tab bar: a floating clay dock above the safe area. */
 export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const { pathname } = useLocation();
@@ -23,23 +32,29 @@ export function BottomNav() {
     <>
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-sidebar pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="clay fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg rounded-[22px] lg:hidden"
       >
-        <ul className="mx-auto grid max-w-lg grid-cols-5">
+        <ul className="grid grid-cols-5">
           {MOBILE_TABS.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <NavLink to={to} end={to === "/"} className={({ isActive }) => tabClass(isActive)}>
-                <span className="relative">
-                  <Icon className="size-5" aria-hidden />
-                  <NavBadge to={to} className="absolute -top-1.5 -right-3 h-4 min-w-4 px-1 text-[10px]" />
-                </span>
-                {label}
+                {({ isActive }) => (
+                  <>
+                    <span className={iconPill(isActive)}>
+                      <Icon className="size-5" aria-hidden />
+                      <NavBadge to={to} className="absolute -top-1.5 -right-1.5 h-4 min-w-4 px-1 text-[10px]" />
+                    </span>
+                    {label}
+                  </>
+                )}
               </NavLink>
             </li>
           ))}
           <li>
             <button type="button" onClick={() => setMoreOpen(true)} className={tabClass(moreActive)} aria-haspopup="dialog">
-              <Ellipsis className="size-5" aria-hidden />
+              <span className={iconPill(moreActive)}>
+                <Ellipsis className="size-5" aria-hidden />
+              </span>
               More
             </button>
           </li>
@@ -47,21 +62,24 @@ export function BottomNav() {
       </nav>
 
       <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
-        <ul className="-mx-2 pb-3">
+        <ul className="space-y-1.5 pb-3">
           {MORE_ITEMS.map(({ to, label, icon: Icon, soon }) => (
             <li key={to}>
               {soon ? (
-                <span aria-disabled="true" className="flex h-12 items-center gap-3 rounded-xl px-3 text-muted">
+                <span aria-disabled="true" className="flex h-12 items-center gap-3 rounded-control border-2 border-transparent px-3 font-bold text-muted">
                   <Icon className="size-5" aria-hidden />
                   {label}
-                  <span className="ml-auto rounded-md bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase">soon</span>
+                  <span className="ml-auto rounded-full border-2 border-line px-1.5 text-[10px] font-extrabold">soon</span>
                 </span>
               ) : (
                 <NavLink
                   to={to}
                   onClick={() => setMoreOpen(false)}
                   className={({ isActive }) =>
-                    cn("flex h-12 items-center gap-3 rounded-xl px-3 font-medium", isActive ? "bg-tint-blue text-primary" : "hover:bg-surface-muted")
+                    cn(
+                      "flex h-12 items-center gap-3 rounded-control border-2 px-3 font-bold transition-colors",
+                      isActive ? "border-outline bg-accent text-ink shadow-clay-xs" : "border-transparent hover:bg-clay-ice",
+                    )
                   }
                 >
                   <Icon className="size-5" aria-hidden />
@@ -71,6 +89,10 @@ export function BottomNav() {
             </li>
           ))}
         </ul>
+        <div className="border-t-2 border-dashed border-line pt-4 pb-3">
+          <p className="mb-2 text-sm font-bold">Appearance</p>
+          <ThemeSwitch />
+        </div>
       </Modal>
     </>
   );

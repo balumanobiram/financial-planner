@@ -89,7 +89,7 @@ export function ReviewStep({ parsed, mapping, source, sourceName, selected, onSe
       {commit.isError && <Notice tone="error">{commit.error.message}</Notice>}
 
       <Card flush>
-        <div role="tablist" aria-label="Show rows" className="flex gap-1 overflow-x-auto border-b border-line px-3 pt-3">
+        <div role="tablist" aria-label="Show rows" className="flex gap-1 overflow-x-auto border-b-2 border-line px-3 pt-3">
           {tabs.map((t) => (
             <button
               key={t.key}
@@ -101,16 +101,16 @@ export function ReviewStep({ parsed, mapping, source, sourceName, selected, onSe
                 setShown(PAGE);
               }}
               className={cn(
-                "-mb-px shrink-0 border-b-2 px-3 pb-2.5 text-sm font-semibold whitespace-nowrap",
-                tab === t.key ? "border-primary text-primary" : "border-transparent text-muted hover:text-ink",
+                "-mb-0.5 shrink-0 cursor-pointer border-b-[3px] px-3 pb-2.5 text-sm font-bold whitespace-nowrap",
+                tab === t.key ? "border-primary text-ink" : "border-transparent text-muted hover:text-ink",
               )}
             >
-              {t.label} <span className="ml-0.5 rounded-md bg-surface-muted px-1.5 text-xs tabular-nums">{t.count}</span>
+              {t.label} <span className="ml-0.5 rounded-full border-[1.5px] border-outline bg-clay-ice px-1.5 text-xs font-extrabold tabular-nums">{t.count}</span>
             </button>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2 border-b-2 border-line px-4 py-3">
           <label className="flex items-center gap-2 text-sm font-medium">
             <input type="checkbox" className="size-4.5 accent-primary" checked={allVisibleOn} disabled={visibleImportable.length === 0} onChange={toggleAllVisible} />
             {allVisibleOn ? "Untick" : "Tick"} all shown
@@ -123,7 +123,7 @@ export function ReviewStep({ parsed, mapping, source, sourceName, selected, onSe
             id="bulk-category"
             value={bulkCategory}
             onChange={(e) => setBulkCategory(e.target.value)}
-            className="h-9 rounded-xl border border-line bg-surface px-2.5 text-sm"
+            className="h-9 cursor-pointer rounded-xl border-2 border-outline bg-surface px-2.5 text-sm font-semibold"
           >
             <option value="">No category</option>
             {activeCategories.map((c) => (
@@ -140,7 +140,7 @@ export function ReviewStep({ parsed, mapping, source, sourceName, selected, onSe
         {visible.length === 0 ? (
           <p className="px-4 py-10 text-center text-sm text-muted">Nothing here.</p>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y-2 divide-line">
             {visible.slice(0, shown).map((r) => (
               <ReviewRow
                 key={r.row_number}
@@ -155,7 +155,7 @@ export function ReviewStep({ parsed, mapping, source, sourceName, selected, onSe
           </ul>
         )}
         {visible.length > shown && (
-          <div className="border-t border-line p-3 text-center">
+          <div className="border-t-2 border-line p-3 text-center">
             <Button variant="secondary" size="sm" onClick={() => setShown(shown + PAGE)}>
               Show {Math.min(PAGE, visible.length - shown)} more of {visible.length - shown}
             </Button>
@@ -164,7 +164,7 @@ export function ReviewStep({ parsed, mapping, source, sourceName, selected, onSe
       </Card>
 
       {/* Sticky on phones so the import button is always reachable in a long list. */}
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 flex flex-col-reverse gap-2 border-t border-line bg-page/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:flex-row sm:justify-between sm:border-0 sm:bg-transparent sm:p-0 lg:bottom-0">
+      <div className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 -mx-4 flex flex-col-reverse gap-3 border-t-2 border-line bg-page/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:flex-row sm:justify-between sm:border-0 sm:bg-transparent sm:p-0 lg:bottom-0">
         <Button variant="secondary" onClick={onBack}>
           Back to columns
         </Button>
@@ -184,9 +184,9 @@ export function ReviewStep({ parsed, mapping, source, sourceName, selected, onSe
 
 function Stat({ label, value, hint, className }: { label: string; value: string; hint?: string; className?: string }) {
   return (
-    <div className={cn("rounded-card bg-surface p-4 shadow-card", className)}>
-      <p className="text-xs text-muted">{label}</p>
-      <p className="mt-0.5 truncate text-lg font-bold tabular-nums">{value}</p>
+    <div className={cn("clay p-4", className)}>
+      <p className="text-xs font-bold text-muted">{label}</p>
+      <p className="mt-0.5 truncate font-display text-xl font-semibold tabular-nums">{value}</p>
       {hint && <p className="text-xs text-muted">{hint}</p>}
     </div>
   );
@@ -255,7 +255,7 @@ function ReviewRow({
             aria-label={`Category for row ${r.row_number}`}
             value={category}
             onChange={(e) => onCategory(e.target.value)}
-            className="mt-2 h-8 max-w-full rounded-lg border border-line bg-surface px-2 text-xs"
+            className="mt-2 h-8 max-w-full cursor-pointer rounded-lg border-2 border-outline bg-surface px-2 text-xs font-semibold"
           >
             <option value="">No category</option>
             {categories.map((c) => (
